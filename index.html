@@ -27,7 +27,6 @@
     }
 
     body {
-      /* Fondo degradado institucional llamativo */
       background: linear-gradient(135deg, #091526 0%, #162e52 50%, #0f2544 100%);
       min-height: 100vh;
       color: var(--texto);
@@ -39,7 +38,6 @@
       margin: 0 auto;
     }
 
-    /* ENCABEZADO */
     .header-card {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: white;
@@ -124,7 +122,6 @@
       text-shadow: 0 0 15px rgba(52, 211, 153, 0.3);
     }
 
-    /* TARJETA ALIAS BANCARIO */
     .banco-card {
       background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
       color: white;
@@ -173,7 +170,6 @@
       transform: scale(1.04);
     }
 
-    /* BOTONES DE PESTAÑAS */
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -204,7 +200,6 @@
       box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
     }
 
-    /* TARJETAS BLANCAS DE CONTENIDO */
     .card {
       background: #ffffff;
       border-radius: 20px;
@@ -224,7 +219,6 @@
       margin-bottom: 20px;
     }
 
-    /* FORMULARIO Y MESES */
     .campo-grupo {
       margin-bottom: 20px;
     }
@@ -330,7 +324,6 @@
       cursor: pointer;
     }
 
-    /* PANEL DOBLE WHATSAPP */
     .wa-panel {
       margin-top: 20px;
       background: #ecfdf5;
@@ -362,7 +355,6 @@
       background: #15803d;
     }
 
-    /* TABLA */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -385,7 +377,6 @@
 
     .oculto { display: none !important; }
 
-    /* FIRMAS COMUNICADO */
     .firmas-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -417,7 +408,6 @@
 <body>
 
   <div class="contenedor">
-    <!-- ENCABEZADO -->
     <header class="header-card">
       <div class="brand">
         <div class="escudo-marco">
@@ -436,8 +426,14 @@
       </div>
     </header>
 
-    <!-- DATOS BANCARIOS -->
     <section class="banco-card">
       <div>
         <div style="font-size: 11px; text-transform: uppercase; color: #bfdbfe; font-weight: 800;">Paso 1: Transferencia Bancaria</div>
         <div style="font-size: 15px; margin-top: 4px;">Depositario: <strong>Sgto. 1ro Emiliano Rubin Ferreyra</strong></div>
+        <div style="font-size: 12px; color: #dbeafe; margin-top: 2px;">Luego informa tus meses abajo y envía el comprobante.</div>
+      </div>
+      <div class="alias-pill">
+        <div>
+          <span style="font-size: 10px; color: #bfdbfe; display: block; text-transform: uppercase;">Alias Oficial</span>
+          <span class="alias-texto">esteban.motor</span>
+
