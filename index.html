@@ -543,31 +543,69 @@
       { nombre: "AGENTE ROTELA EMANUEL", deuda: 3000 }
     ];
 
-        function mostrarDeudoresYRestar() {
+           let pagosAprobadosPorPersona = {};
+
+    function mostrarDeudoresYRestar() {
       const grid = document.getElementById("lista-deudores-grid");
       let totalDeuda = 0;
       grid.innerHTML = "";
+
       DEUDORES.forEach(d => {
-        totalDeuda += d.deuda;
-        grid.innerHTML += `
-          <div style="background:#fee2e2;border:1px solid #f87171;border-left:5px solid #dc2626;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span style="font-size:12px;font-weight:800;color:#7f1d1d;">${d.nombre}</span>
-            <span style="font-size:14px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${d.deuda.toLocaleString('es-AR')}</span>
-          </div>`;
+        const abonado = pagosAprobadosPorPersona[d.nombre] || 0;
+        const deudaRestante = Math.max(0, d.deuda - abonado);
+
+        if (deudaRestante > 0) {
+          totalDeuda += deudaRestante;
+          grid.innerHTML += `
+            <div style="background:#fee2e2;border:1px solid #f87171;border-left:5px solid #dc2626;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:12px;font-weight:800;color:#7f1d1d;">${d.nombre}</span>
+              <span style="font-size:14px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${deudaRestante.toLocaleString('es-AR')}</span>
+            </div>`;
+        }
       });
+
+      if (totalDeuda === 0) {
+        grid.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ Todo el personal está al día.</p>';
+      }
+
       document.getElementById("total-deuda-box").textContent = `-$${totalDeuda.toLocaleString('es-AR')}`;
 
       const saldoEl = document.getElementById("saldo-total");
-      if (!saldoEl.textContent.includes("Deuda:")) {
-        const cajaActual = Number(saldoEl.textContent.replace(/[^0-9-]/g, "")) || 0;
-        const saldoNeto = cajaActual - totalDeuda;
-        saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaActual.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
-        saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
-      }
+      const cajaActual = Number(saldoEl.dataset.caja || saldoEl.textContent.replace(/[^0-9-]/g, "")) || 0;
+      saldoEl.dataset.caja = cajaActual;
+      const saldoNeto = cajaActual - totalDeuda;
+      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaActual.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
+      saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
     }
 
+    const cargarDatosOriginal = cargarDatos;
+    cargarDatos = async function() {
+      await cargarDatosOriginal();
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const datos = await res.json();
+        pagosAprobadosPorPersona = {};
+        let cajaReal = 0;
+
+        datos.forEach(item => {
+          const esIngreso = item.tipo === "Ingreso";
+          const estado = item.estado || "Aprobado";
+          if (estado === "Aprobado") {
+            cajaReal += esIngreso ? item.monto : -item.monto;
+            if (esIngreso) {
+              pagosAprobadosPorPersona[item.persona] = (pagosAprobadosPorPersona[item.persona] || 0) + item.monto;
+            }
+          }
+        });
+
+        const saldoEl = document.getElementById("saldo-total");
+        saldoEl.dataset.caja = cajaReal;
+        mostrarDeudoresYRestar();
+      } catch (e) {}
+    };
+
     cambiarAnio();
-    cargarDatos().then(() => mostrarDeudoresYRestar());
+    cargarDatos();
   </script>
 </body>
 </html>
