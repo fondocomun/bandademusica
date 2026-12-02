@@ -83,12 +83,11 @@
         <button onclick="copiarAlias()" id="btn-copiar" class="btn-dorado">Copiar</button>
       </div>
     </section>
-        <nav class="tabs">
+            <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
-      <button onclick="mostrarVista('vista-estado')" id="tab-estado" class="tab-btn">👥 Estado por Integrante</button>
       <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
       <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado</button>
-      <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Cargar Gasto</button>
+      <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Administración</button>
     </nav>
 
 
@@ -177,14 +176,26 @@
       </div>
     </section>
 
-    <section id="vista-admin" class="card oculto">
+        <section id="vista-admin" class="card oculto">
+      <h2>⏳ Pagos Pendientes de Aprobación</h2>
+      <p class="card-desc">Verifica el comprobante recibido por WhatsApp antes de acreditar el pago al Fondo Común.</p>
+      
+      <div class="campo-grupo">
+        <input type="password" id="admin-pin-global" placeholder="Ingresa el PIN de Administrador para aprobar o cargar gastos">
+      </div>
+
+      <div id="lista-pendientes" style="display:flex;flex-direction:column;gap:10px;margin-bottom:30px;">
+        <p style="color:#64748b;font-size:13px;">Cargando pagos pendientes...</p>
+      </div>
+
+      <hr style="border:none;border-top:2px solid #e2e8f0;margin:25px 0;">
+
       <h2>Registrar Egreso / Compra Aprobada</h2>
       <p class="card-desc">Uso exclusivo para los administradores del fondo.</p>
       <form id="form-gasto" style="display:flex;flex-direction:column;gap:15px;">
         <input type="text" id="gasto-persona" placeholder="Responsable de la compra" required>
         <input type="text" id="gasto-concepto" placeholder="Detalle de la compra aprobada" required>
         <input type="number" id="gasto-monto" placeholder="Monto gastado ($)" min="1" step="any" required>
-        <input type="password" id="gasto-pin" placeholder="PIN de Administrador" required>
         <button type="submit" id="btn-guardar-gasto" class="btn-rojo">Descontar Gasto del Fondo</button>
       </form>
       <p id="mensaje-gasto" class="oculto" style="margin-top:15px;font-weight:700;font-size:14px;"></p>
@@ -349,38 +360,131 @@
       }
     });
 
-    document.getElementById("form-gasto").addEventListener("submit", async (e) => {
+       document.getElementById("form-gasto").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btn-guardar-gasto");
       const msg = document.getElementById("mensaje-gasto");
+      const pin = document.getElementById("admin-pin-global").value.trim();
+      if (!pin) {
+        msg.textContent = "⚠️ Ingresa primero el PIN de Administrador arriba.";
+        msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
+      }
       btn.disabled = true; btn.textContent = "Guardando egreso..."; msg.classList.add("oculto");
       try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ persona: document.getElementById("gasto-persona").value.trim(), concepto: document.getElementById("gasto-concepto").value.trim(), tipo: "Gasto", monto: document.getElementById("gasto-monto").value, pin: document.getElementById("gasto-pin").value }) });
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            persona: document.getElementById("gasto-persona").value.trim(),
+            concepto: document.getElementById("gasto-concepto").value.trim(),
+            tipo: "Gasto",
+            monto: document.getElementById("gasto-monto").value,
+            pin: pin
+          })
+        });
         const resultado = await res.json();
         if (resultado.status === "ok") {
-          document.getElementById("form-gasto").reset(); msg.textContent = "✅ Gasto descontado correctamente."; msg.style.color = "#059669"; msg.classList.remove("oculto"); cargarDatos();
+          document.getElementById("form-gasto").reset();
+          msg.textContent = "✅ Gasto descontado correctamente.";
+          msg.style.color = "#059669"; msg.classList.remove("oculto");
+          cargarDatos();
         } else {
-          msg.textContent = resultado.message || "PIN incorrecto."; msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+          msg.textContent = resultado.message || "PIN incorrecto.";
+          msg.style.color = "#dc2626"; msg.classList.remove("oculto");
         }
       } catch (error) {
-        msg.textContent = "Error de conexión."; msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+        msg.textContent = "Error de conexión.";
+        msg.style.color = "#dc2626"; msg.classList.remove("oculto");
       } finally {
         btn.disabled = false; btn.textContent = "Descontar Gasto del Fondo";
       }
     });
 
+    async function gestionarPago(fila, nuevoEstado) {
+      const pin = document.getElementById("admin-pin-global").value.trim();
+      if (!pin) {
+        alert("⚠️ Primero escribe el PIN de Administrador en el campo de arriba.");
+        document.getElementById("admin-pin-global").focus();
+        return;
+      }
+      if (!confirm(`¿Confirmas marcar este pago como ${nuevoEstado.toUpperCase()}?`)) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ accion: "cambiar_estado", fila, nuevoEstado, pin })
+        });
+        const resultado = await res.json();
+        if (resultado.status === "ok") {
+          cargarDatos();
+        } else {
+          alert(resultado.message || "PIN incorrecto.");
+        }
+      } catch (error) {
+        alert("Error de conexión con Google Sheets.");
+      }
+    }
+
     async function cargarDatos() {
       const tbody = document.getElementById("tabla-cuerpo");
+      const contPendientes = document.getElementById("lista-pendientes");
       try {
         const res = await fetch(SCRIPT_URL);
         const datos = await res.json();
-        let saldo = 0; tbody.innerHTML = "";
-        if (datos.length === 0) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
+        let saldo = 0;
+        tbody.innerHTML = "";
+        contPendientes.innerHTML = "";
+        let hayPendientes = false;
+
+        if (datos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
+        }
+
         datos.slice().reverse().forEach(item => {
           const esIngreso = item.tipo === "Ingreso";
-          saldo += esIngreso ? item.monto : -item.monto;
-          tbody.innerHTML += `<tr><td style="color:#64748b;font-size:12px;">${item.fecha}</td><td style="font-weight:700;">${item.persona}</td><td style="color:#475569;">${item.concepto}</td><td style="text-align:right;font-weight:800;color:${esIngreso ? '#059669' : '#dc2626'};">${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}</td></tr>`;
+          const estado = item.estado || "Aprobado";
+
+          if (estado === "Aprobado") {
+            saldo += esIngreso ? item.monto : -item.monto;
+          }
+
+          let badgeEstado = "";
+          if (estado === "Pendiente") {
+            badgeEstado = `<span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">⏳ Pendiente</span>`;
+          } else if (estado === "Rechazado") {
+            badgeEstado = `<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">❌ Rechazado</span>`;
+          }
+
+          tbody.innerHTML += `
+            <tr style="${estado === 'Rechazado' ? 'opacity:0.5;text-decoration:line-through;' : ''}">
+              <td style="color:#64748b;font-size:12px;">${item.fecha}</td>
+              <td style="font-weight:700;">${item.persona}</td>
+              <td style="color:#475569;">${item.concepto}${badgeEstado}</td>
+              <td style="text-align:right;font-weight:800;color:${estado !== 'Aprobado' ? '#94a3b8' : (esIngreso ? '#059669' : '#dc2626')};">
+                ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
+              </td>
+            </tr>`;
+
+          if (estado === "Pendiente" && esIngreso) {
+            hayPendientes = true;
+            contPendientes.innerHTML += `
+              <div style="border:2px solid #fde68a;background:#fffbeb;border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                  <div style="font-weight:800;color:#0f172a;font-size:14px;">${item.persona}</div>
+                  <div style="font-size:13px;color:#475569;">${item.concepto} • <span style="font-size:11px;color:#64748b;">(${item.fecha})</span></div>
+                  <div style="font-weight:900;color:#059669;font-size:16px;margin-top:3px;">+$${item.monto.toLocaleString('es-AR')}</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" onclick="gestionarPago(${item.fila}, 'Aprobado')" style="background:#059669;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Aprobar</button>
+                  <button type="button" onclick="gestionarPago(${item.fila}, 'Rechazado')" style="background:#dc2626;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Rechazar</button>
+                </div>
+              </div>`;
+          }
         });
+
+        if (!hayPendientes) {
+          contPendientes.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ No hay pagos pendientes de aprobación.</p>';
+        }
+
         const saldoEl = document.getElementById("saldo-total");
         saldoEl.textContent = `$${saldo.toLocaleString('es-AR')}`;
         saldoEl.style.color = saldo >= 0 ? '#34d399' : '#f87171';
@@ -388,6 +492,7 @@
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Falta conectar la planilla de Google Sheets.</td></tr>';
       }
     }
+
 
     cambiarAnio();
     cargarDatos();
