@@ -202,6 +202,63 @@
     const TEL_ADMIN_2 = "+5493765131387";
     const VALOR_CUOTA = 1500;
 
+          const VALOR_CUOTA = 1500;
+
+       const INTEGRANTES = [
+      "SUBCRIO. AGUILAR HORACIO JAVIER",
+      "OF. AYTE. GUTIERREZ JULIO RICARDO DE J.",
+      "OF. AYTE. NUÑEZ RIVERO KARINA ELIZABETH",
+      "SUBOF. MY. LAYH DARIO DANIEL",
+      "SUBOF. MY. SANTANA MIRTA MABEL",
+      "SUBOF. PPAL. CASCO ELIAS EDUARDO",
+      "SUBOF. PPAL. HAMMER EMILIO CESAR",
+      "SUBOF. PPAL. MARTINEZ ROBERTO PABLO",
+      "SUBOF. PPAL. MORALES DIEGO ANDRES"
+      "SUBOF. PPAL. BAEZ RUBEN",
+      "SUBOF. PPAL. SENA FABIAN ALEJANDRO",
+      "SGTO. AYTE. SUGASTTI LUIS ALBERTO",
+      "SGTO. AYTE. BATISTA LUIS ALBERTO",
+      "SGTO. AYTE. MAZO EDGARDO GUSTAVO",
+      "SGTO. AYTE. RUBIN FERREYRA ALEJANDRO JAVIER",
+      "SGTO. AYTE. RIOS ROBERTO DAMIAN",
+      "SGTO. 1° MONZON SERGIO ALEXIS",
+      "SGTO. 1° RUBIN FERREYRA ESTEBAN EMILIANO",
+      "SGTO. 1° PEREYRA MIRIAM ELIZABETH",
+      "SGTO. 1° KUCUK IVAN JAVIER",
+      "SGTO. 1° BARRIONUEVO MARIO LUIS",
+      "SGTO. BENITEZ ARNALDO ANDRES",
+      "SGTO. FULCO FELIPE ALEJANDRO",
+      "SGTO. MBOMBAJ VICTOR GERMAN",
+      "SGTO. CABALLERO LUCAS JAVIER",
+      "SGTO. CANTERO MIGUEL ANGEL",
+      "SGTO. CANTERO DIEGO RAMON",
+      "SGTO. MACHADO LUCILA MABEL",
+      "SGTO. LOPEZ ORLANDO JAVIER",
+      "CABO 1 KUSCZAK ALAN MARTIN",
+      "CABO 1 BRITEZ LUCAS MATIAS",
+      "CABO 1 FIORAVANTI FABIANA ELIZABETH",
+      "CABO 1 RODRIGUEZ DO SANTOS JUAN CARLOS",
+      "CABO 1 FERREYRA ESTEBAN DARIO D.",
+      "CABO 1 FERREYRA MATIAS EZEQUIEL",
+      "CABO 1 ROMERO ADRIAN EZEQUIEL",
+      "CABO MACHADO RAUL ALEJANDRO",
+      "CABO ADORNO MARCELO JAVIER",
+      "CABO LOPEZ ALEJANDRO ALBERTO",
+      "CABO MENDEZ DIEGO FABIAN",
+      "AGENTE SOSA NAHIARA PRISCILA"
+      "AGENTE MATTOZO EMANUEL"
+      "AGENTE ROTELA EMANUEL"
+    ];
+
+    const selectPersona = document.getElementById("pago-persona");
+    INTEGRANTES.forEach(nombre => {
+      const opt = document.createElement("option");
+      opt.value = nombre;
+      opt.textContent = nombre;
+      selectPersona.appendChild(opt);
+    });
+
+
     const MESES_NOMBRES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
     const mesesSeleccionadosSet = new Set();
 
