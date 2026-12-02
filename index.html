@@ -321,11 +321,12 @@
     }
 
     function mostrarVista(vistaId) {
-      ["vista-pagar","vista-movimientos","vista-comunicado","vista-admin"].forEach(id => document.getElementById(id).classList.add("oculto"));
-      ["tab-pagar","tab-movimientos","tab-comunicado","tab-admin"].forEach(id => document.getElementById(id).classList.remove("activo"));
+      ["vista-pagar","vista-movimientos","vista-deudores","vista-comunicado","vista-admin"].forEach(id => document.getElementById(id).classList.add("oculto"));
+      ["tab-pagar","tab-movimientos","tab-deudores","tab-comunicado","tab-admin"].forEach(id => document.getElementById(id).classList.remove("activo"));
       document.getElementById(vistaId).classList.remove("oculto");
       document.getElementById(vistaId.replace("vista-","tab-")).classList.add("activo");
     }
+
 
     function copiarAlias() {
       navigator.clipboard.writeText("esteban.motor");
