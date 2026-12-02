@@ -86,6 +86,7 @@
             <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
       <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
+      <button onclick="mostrarVista('vista-deudores')" id="tab-deudores" class="tab-btn" style="background:rgba(220,38,38,0.25);border-color:#f87171;">🚨 Deudores</button>
       <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado</button>
       <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Administración</button>
     </nav>
@@ -151,6 +152,19 @@
           <tbody id="tabla-cuerpo"><tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Cargando registros...</td></tr></tbody>
         </table>
       </div>
+    </section>
+    <section id="vista-deudores" class="card oculto" style="border: 2px solid #fca5a5; background: #fef2f2;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
+        <div>
+          <h2 style="color:#991b1b;">🚨 Personal que Adeuda Cuota Fondo Común</h2>
+          <p class="card-desc" style="color:#b91c1c;margin-bottom:0;">Alias: <strong>esteban.motor</strong> (Se descuenta automáticamente al aprobarse el pago)</p>
+        </div>
+        <div style="background:#dc2626;color:white;padding:10px 16px;border-radius:12px;text-align:right;">
+          <span style="font-size:10px;text-transform:uppercase;display:block;opacity:0.9;">Total Adeudado</span>
+          <strong id="total-deuda-box" style="font-size:20px;">-$0</strong>
+        </div>
+      </div>
+      <div id="lista-deudores-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;"></div>
     </section>
 
     <section id="vista-comunicado" class="card oculto" style="line-height:1.65;font-size:14px;">
@@ -493,6 +507,62 @@
       }
     }
 
+    const DEUDORES = [
+      { nombre: "SUBOF. MY. SANTANA MIRTA MABEL", deuda: 3000 },
+      { nombre: "SUBOF. PPAL. CASCO ELIAS EDUARDO", deuda: 3000 },
+      { nombre: "SUBOF. PPAL. HAMMER EMILIO CESAR", deuda: 14000 },
+      { nombre: "SUBOF. PPAL. MARTINEZ ROBERTO PABLO", deuda: 23000 },
+      { nombre: "SUBOF. PPAL. MORALES DIEGO ANDRES", deuda: 3000 },
+      { nombre: "SUBOF. PPAL. SENA FABIAN ALEJANDRO", deuda: 3000 },
+      { nombre: "SGTO. AYTE. BATISTA LUIS ALBERTO", deuda: 8000 },
+      { nombre: "SUBOF. PPAL. BAEZ RUBEN", deuda: 1500 },
+      { nombre: "SGTO. AYTE. RIOS ROBERTO DAMIAN", deuda: 6000 },
+      { nombre: "SGTO. 1° MONZON SERGIO ALEXIS", deuda: 12000 },
+      { nombre: "SGTO. 1° PEREYRA MIRIAM ELIZABETH", deuda: 3000 },
+      { nombre: "SGTO. 1° KUCUK IVAN JAVIER", deuda: 3000 },
+      { nombre: "SGTO. 1° BARRIONUEVO MARIO LUIS", deuda: 3000 },
+      { nombre: "SGTO. BENITEZ ARNALDO ANDRES", deuda: 3000 },
+      { nombre: "SGTO. MBOMBAJ VICTOR GERMAN", deuda: 3000 },
+      { nombre: "SGTO. CABALLERO LUCAS JAVIER", deuda: 3000 },
+      { nombre: "SGTO. FULCO FELIPE ALEJANDRO", deuda: 3000 },
+      { nombre: "SGTO. CANTERO MIGUEL ANGEL", deuda: 6000 },
+      { nombre: "SGTO. CANTERO DIEGO RAMON", deuda: 3000 },
+      { nombre: "SGTO. LOPEZ ORLANDO JAVIER", deuda: 3000 },
+      { nombre: "CABO 1 KUSCZAK ALAN MARTIN", deuda: 6000 },
+      { nombre: "CABO 1 BRITEZ LUCAS MATIAS", deuda: 1500 },
+      { nombre: "CABO 1 RODRIGUEZ DO SANTOS JUAN CARLOS", deuda: 3000 },
+      { nombre: "CABO 1 FERREYRA ESTEBAN DARIO D.", deuda: 3000 },
+      { nombre: "CABO 1 ROMERO ADRIAN EZEQUIEL", deuda: 3000 },
+      { nombre: "CABO MACHADO RAUL ALEJANDRO", deuda: 3000 },
+      { nombre: "CABO ADORNO MARCELO JAVIER", deuda: 3000 },
+      { nombre: "CABO LOPEZ ALEJANDRO ALBERTO", deuda: 6000 },
+      { nombre: "CABO MENDEZ DIEGO FABIAN", deuda: 3000 },
+      { nombre: "AGENTE SOSA NAHIARA PRISCILA", deuda: 3000 },
+      { nombre: "AGENTE MATTOZO EMANUEL", deuda: 3000 },
+      { nombre: "AGENTE ROTELA EMANUEL", deuda: 3000 }
+    ];
+
+    function mostrarDeudoresYRestar() {
+      const grid = document.getElementById("lista-deudores-grid");
+      let totalDeuda = 0;
+      grid.innerHTML = "";
+      DEUDORES.forEach(d => {
+        totalDeuda += d.deuda;
+        grid.innerHTML += `
+          <div style="background:#fee2e2;border:1px solid #f87171;border-left:5px solid #dc2626;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:800;color:#7f1d1d;">${d.nombre}</span>
+            <span style="font-size:14px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${d.deuda.toLocaleString('es-AR')}</span>
+          </div>`;
+      });
+      document.getElementById("total-deuda-box").textContent = `-$${totalDeuda.toLocaleString('es-AR')}`;
+
+      const saldoEl = document.getElementById("saldo-total");
+      const cajaActual = Number(saldoEl.textContent.replace(/[^0-9-]/g, "")) || 0;
+      const saldoNeto = cajaActual - totalDeuda;
+      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaActual.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
+      saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
+    }
+    setTimeout(mostrarDeudoresYRestar, 1500);
 
     cambiarAnio();
     cargarDatos();
