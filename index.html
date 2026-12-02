@@ -191,25 +191,43 @@
     </footer>
   </div>
 
-  <script>
+    <script>
     const SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_GOOGLE";
     const TEL_ADMIN_1 = "5493764000001";
     const TEL_ADMIN_2 = "5493764000002";
     const VALOR_CUOTA = 1500;
 
-    const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-    const gridMeses = document.getElementById("grid-meses");
-    MESES.forEach(mes => {
-      const label = document.createElement("label");
-      label.className = "mes-item";
-      label.innerHTML = `<input type="checkbox" value="${mes}" class="check-mes"><span>${mes}</span>`;
-      gridMeses.appendChild(label);
-    });
+    const MESES_NOMBRES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+    const mesesSeleccionadosSet = new Set();
 
-    document.querySelectorAll(".check-mes").forEach(chk => chk.addEventListener("change", actualizarCalculo));
+    function cambiarAnio() {
+      const anio = document.getElementById("selector-anio").value;
+      const grid = document.getElementById("grid-meses");
+      grid.innerHTML = "";
+      const mesInicio = (anio === "2026") ? 11 : 0;
+
+      for (let i = mesInicio; i < 12; i++) {
+        const valorCompleto = `${MESES_NOMBRES[i]} ${anio}`;
+        const estaMarcado = mesesSeleccionadosSet.has(valorCompleto) ? "checked" : "";
+        const label = document.createElement("label");
+        label.className = "mes-item";
+        if (valorCompleto === "Diciembre 2026") {
+          label.style.borderColor = "#fbbf24";
+          label.style.background = "#fffbeb";
+        }
+        label.innerHTML = `<input type="checkbox" value="${valorCompleto}" ${estaMarcado} onchange="toggleMes(this)"><span>${MESES_NOMBRES[i]} ${anio}</span>`;
+        grid.appendChild(label);
+      }
+    }
+
+    function toggleMes(checkbox) {
+      if (checkbox.checked) mesesSeleccionadosSet.add(checkbox.value);
+      else mesesSeleccionadosSet.delete(checkbox.value);
+      actualizarCalculo();
+    }
 
     function actualizarCalculo() {
-      const seleccionados = Array.from(document.querySelectorAll(".check-mes:checked")).map(c => c.value);
+      const seleccionados = Array.from(mesesSeleccionadosSet);
       const total = seleccionados.length * VALOR_CUOTA;
       document.getElementById("cant-meses").textContent = seleccionados.length;
       document.getElementById("lista-meses-texto").textContent = seleccionados.length > 0 ? seleccionados.join(", ") : "Ningún mes seleccionado";
@@ -217,5 +235,100 @@
     }
 
     function mostrarVista(vistaId) {
+      ["vista-pagar","vista-movimientos","vista-comunicado","vista-admin"].forEach(id => document.getElementById(id).classList.add("oculto"));
+      ["tab-pagar","tab-movimientos","tab-comunicado","tab-admin"].forEach(id => document.getElementById(id).classList.remove("activo"));
+      document.getElementById(vistaId).classList.remove("oculto");
+      document.getElementById(vistaId.replace("vista-","tab-")).classList.add("activo");
+    }
 
+    function copiarAlias() {
+      navigator.clipboard.writeText("esteban.motor");
+      const btn = document.getElementById("btn-copiar");
+      btn.textContent = "¡Copiado!";
+      setTimeout(() => { btn.textContent = "Copiar"; }, 2000);
+    }
 
+    document.getElementById("form-pago").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const seleccionados = Array.from(mesesSeleccionadosSet);
+      const msg = document.getElementById("mensaje-pago");
+      if (seleccionados.length === 0) {
+        msg.textContent = "⚠️ Por favor, marca al menos un mes para pagar.";
+        msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
+      }
+      const btn = document.getElementById("btn-enviar-pago");
+      btn.disabled = true; btn.textContent = "Registrando pago..."; msg.classList.add("oculto");
+      const persona = document.getElementById("pago-persona").value.trim();
+      const total = seleccionados.length * VALOR_CUOTA;
+      const concepto = `Cuota: ${seleccionados.join(", ")}`;
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ persona, concepto, tipo: "Ingreso", monto: total, pin: "PAGO_INTEGRANTE" }) });
+        const resultado = await res.json();
+        if (resultado.status === "ok") {
+          const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Adjunto comprobante de transferencia)_`;
+          const urlWA1 = `https://wa.me{TEL_ADMIN_1}?text=${encodeURIComponent(textoWA)}`;
+          const urlWA2 = `https://wa.me{TEL_ADMIN_2}?text=${encodeURIComponent(textoWA)}`;
+          document.getElementById("link-wa-1").href = urlWA1;
+          document.getElementById("link-wa-2").href = urlWA2;
+          document.getElementById("panel-whatsapp-doble").classList.remove("oculto");
+          document.getElementById("form-pago").reset();
+          mesesSeleccionadosSet.clear();
+          cambiarAnio();
+          actualizarCalculo();
+          cargarDatos();
+          window.open(urlWA1, "_blank");
+        } else {
+          msg.textContent = resultado.message || "Error al registrar."; msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+        }
+      } catch (error) {
+        msg.textContent = "Error de conexión con Google Sheets."; msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+      } finally {
+        btn.disabled = false; btn.textContent = "✅ Registrar Pago y Enviar WhatsApp";
+      }
+    });
+
+    document.getElementById("form-gasto").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-guardar-gasto");
+      const msg = document.getElementById("mensaje-gasto");
+      btn.disabled = true; btn.textContent = "Guardando egreso..."; msg.classList.add("oculto");
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ persona: document.getElementById("gasto-persona").value.trim(), concepto: document.getElementById("gasto-concepto").value.trim(), tipo: "Gasto", monto: document.getElementById("gasto-monto").value, pin: document.getElementById("gasto-pin").value }) });
+        const resultado = await res.json();
+        if (resultado.status === "ok") {
+          document.getElementById("form-gasto").reset(); msg.textContent = "✅ Gasto descontado correctamente."; msg.style.color = "#059669"; msg.classList.remove("oculto"); cargarDatos();
+        } else {
+          msg.textContent = resultado.message || "PIN incorrecto."; msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+        }
+      } catch (error) {
+        msg.textContent = "Error de conexión."; msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+      } finally {
+        btn.disabled = false; btn.textContent = "Descontar Gasto del Fondo";
+      }
+    });
+
+    async function cargarDatos() {
+      const tbody = document.getElementById("tabla-cuerpo");
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const datos = await res.json();
+        let saldo = 0; tbody.innerHTML = "";
+        if (datos.length === 0) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
+        datos.slice().reverse().forEach(item => {
+          const esIngreso = item.tipo === "Ingreso";
+          saldo += esIngreso ? item.monto : -item.monto;
+          tbody.innerHTML += `<tr><td style="color:#64748b;font-size:12px;">${item.fecha}</td><td style="font-weight:700;">${item.persona}</td><td style="color:#475569;">${item.concepto}</td><td style="text-align:right;font-weight:800;color:${esIngreso ? '#059669' : '#dc2626'};">${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}</td></tr>`;
+        });
+        const saldoEl = document.getElementById("saldo-total");
+        saldoEl.textContent = `$${saldo.toLocaleString('es-AR')}`;
+        saldoEl.style.color = saldo >= 0 ? '#34d399' : '#f87171';
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Falta conectar la planilla de Google Sheets.</td></tr>';
+      }
+    }
+
+    cambiarAnio();
+    cargarDatos();
+  </script>
+</body>
+</html>
