@@ -1,41 +1,164 @@
-const PIN_SECRETO = "1234"; // Cambia este número por la clave secreta de los administradores
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fondo Común - Departamento Banda de Música</title>
+  <link rel="icon" href="escudo bda.jpeg" type="image/jpeg">
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans pb-12">
 
-function doGet() {
-  const hoja = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const datos = hoja.getDataRange().getValues();
-  const filas = datos.slice(1).map(fila => ({
-    fecha: fila[0],
-    persona: fila[1],
-    concepto: fila[2],
-    tipo: fila[3],
-    monto: Number(fila[4])
-  }));
-  
-  return ContentService.createTextOutput(JSON.stringify(filas))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+  <div class="max-w-3xl mx-auto p-4 sm:p-6">
+    
+    <!-- Encabezado Institucional -->
+    <header class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 border-b-4 border-amber-400">
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div class="w-20 h-20 rounded-full bg-white p-1.5 shadow-md flex-shrink-0 flex items-center justify-center overflow-hidden border-2 border-amber-400">
+          <img src="escudo bda.jpeg" alt="Escudo Banda de Música" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <span class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Departamento Banda de Música</span>
+          <h1 class="text-2xl font-bold tracking-tight mt-0.5">Fondo Común</h1>
+          <p class="text-slate-300 text-xs mt-1">Valor cuota: <strong class="text-white">$1.500 / mes</strong> • Vencimiento del 1 al 10</p>
+        </div>
+      </div>
 
-function doPost(e) {
-  const params = JSON.parse(e.postData.contents);
-  
-  // Solo exige PIN secreto si se intenta cargar un Gasto
-  if (params.tipo === "Gasto" && params.pin !== PIN_SECRETO) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "PIN de administrador incorrecto" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+      <div class="bg-slate-800 px-5 py-3 rounded-xl border border-slate-700 text-center sm:text-right w-full sm:w-auto">
+        <span class="text-xs uppercase tracking-wider text-slate-400 block">Monto Acumulado</span>
+        <div id="saldo-total" class="text-3xl font-extrabold text-emerald-400">$0</div>
+      </div>
+    </header>
 
-  const hoja = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const fechaActual = new Date().toLocaleDateString('es-AR');
-  
-  hoja.appendRow([
-    fechaActual,
-    params.persona,
-    params.concepto,
-    params.tipo,
-    Number(params.monto)
-  ]);
+    <!-- Tarjeta de Datos Bancarios -->
+    <section class="bg-blue-950 text-white rounded-2xl p-5 shadow-sm mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="text-center sm:text-left">
+        <p class="text-xs text-blue-300 uppercase font-semibold">Paso 1: Realiza la transferencia bancaria</p>
+        <p class="text-sm mt-1">Depositario: <strong>Sgto. 1ro Emiliano Rubin Ferreyra</strong></p>
+        <p class="text-xs text-blue-200 mt-0.5">Luego completa tus datos abajo y envía el comprobante por WhatsApp.</p>
+      </div>
+      <div class="flex items-center gap-2 bg-blue-900/80 px-4 py-2.5 rounded-xl border border-blue-700">
+        <div>
+          <span class="text-[10px] uppercase text-blue-300 block">Alias Oficial</span>
+          <span id="alias-texto" class="font-mono font-bold text-amber-400 text-base">esteban.motor</span>
+        </div>
+        <button onclick="copiarAlias()" id="btn-copiar" class="ml-2 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">
+          Copiar
+        </button>
+      </div>
+    </section>
 
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    <!-- Barra de Navegación / Pestañas -->
+    <div class="flex flex-wrap gap-2 mb-6">
+      <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="bg-slate-900 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
+        💸 Informar mi Pago
+      </button>
+      <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
+        📊 Movimientos y Saldos
+      </button>
+      <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
+        📜 Comunicado Oficial
+      </button>
+      <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition ml-auto">
+        🔒 Cargar Gasto
+      </button>
+    </div>
 
+    <!-- VISTA 1: Formulario para Integrantes -->
+    <section id="vista-pagar" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold text-slate-800">Paso 2: Informar Pago de Cuota</h2>
+        <p class="text-xs text-slate-500">Selecciona los meses que abonaste. El sistema calculará el total, lo sumará al fondo y abrirá WhatsApp para enviar el aviso a los administradores.</p>
+      </div>
+
+      <form id="form-pago" class="space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Jerarquía, Nombre y Apellido</label>
+          <input type="text" id="pago-persona" placeholder="Ej: Cabo 1ro Juan Pérez" required class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Marca los meses a pagar ($1.500 c/u):</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="grid-meses">
+            <!-- Meses generados por JavaScript -->
+          </div>
+        </div>
+
+        <!-- Resumen Automático -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-between items-center">
+          <div>
+            <span class="text-xs text-slate-500 block">Meses seleccionados: <strong id="cant-meses" class="text-slate-800">0</strong></span>
+            <span id="lista-meses-texto" class="text-xs text-blue-700 font-medium">Ningún mes seleccionado</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs uppercase text-slate-500 block">Total a Transferir</span>
+            <span id="total-pagar" class="text-2xl font-extrabold text-slate-900">$0</span>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-enviar-pago" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl p-3.5 text-sm transition shadow-md flex justify-center items-center gap-2">
+          Registrar Pago y Enviar WhatsApp
+        </button>
+      </form>
+
+      <!-- Panel de Confirmación y Botones para ambos WhatsApp -->
+      <div id="panel-whatsapp-doble" class="hidden mt-5 bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3">
+        <p class="text-sm font-bold text-emerald-900">✅ ¡Pago registrado y sumado al Fondo Común!</p>
+        <p class="text-xs text-emerald-800">Para cumplir con el control doble, envía el comprobante de transferencia a ambos administradores:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <a id="link-wa-1" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold text-xs py-3 px-4 rounded-xl shadow-sm transition">
+            📲 1. Enviar a Sgto. 1ro Emiliano
+          </a>
+          <a id="link-wa-2" href="#" target="_blank" class="bg-emerald-700 hover:bg-emerald-800 text-white text-center font-bold text-xs py-3 px-4 rounded-xl shadow-sm transition">
+            📲 2. Enviar a Cabo 1ro Ezequiel
+          </a>
+        </div>
+      </div>
+
+      <p id="mensaje-pago" class="text-sm mt-3 hidden"></p>
+    </section>
+
+    <!-- VISTA 2: Tabla de Movimientos -->
+    <section id="vista-movimientos" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Historial de Movimientos</h2>
+          <p class="text-xs text-slate-500">Registro actualizado de ingresos y egresos del Departamento</p>
+        </div>
+        <button onclick="cargarDatos()" class="text-xs font-semibold text-blue-700 hover:underline bg-blue-50 px-3 py-1.5 rounded-lg">
+          ↻ Actualizar
+        </button>
+      </div>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <th class="py-2.5">Fecha</th>
+              <th class="py-2.5">Personal</th>
+              <th class="py-2.5">Detalle / Meses</th>
+              <th class="py-2.5 text-right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-cuerpo" class="text-sm divide-y divide-slate-100">
+            <tr><td colspan="4" class="py-6 text-center text-slate-400">Cargando registros...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 3: Comunicado Formal Íntegro -->
+    <section id="vista-comunicado" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 text-slate-800 space-y-5 leading-relaxed">
+      <div class="border-b border-slate-200 pb-4 text-center sm:text-left">
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 uppercase tracking-tight">
+          COMUNICADO FORMAL DE ADMINISTRACIÓN Y CONTROL DE FONDOS
+        </h2>
+        <p class="text-sm font-bold text-blue-900 mt-1">DEPARTAMENTO BANDA DE MÚSICA</p>
+        <p class="text-xs text-slate-500 mt-1">Fecha: 01 de diciembre de 2026</p>
+      </div>
+
+      <p class="text-sm text-justify">
+        Por medio de la presente, se deja constancia formal de que, conforme a lo resuelto y pactado de común acuerdo por la totalidad del personal integrante del Departamento Banda de Música, a partir del día de la fecha la administración y el registro de los movimientos monetarios correspondientes al fondo común estarán a cargo, de manera conjunta, del <strong>Sgto. 1ro Emiliano Rubin Ferreyra</strong> y del <strong>Cabo 1ro Ezequiel Matías Ferreyra</strong> (en adelante, los responsables). Asimismo, se deja expresamente asentado que el <strong>Sgto. 1ro Emiliano Rubin Ferreyra</strong> será el único depositario y poseedor físico/bancario del dinero recaudado.
+      </p>
+
+      <p class="text-sm">
