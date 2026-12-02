@@ -1,164 +1,41 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fondo Común - Oficina</title>
-  <script src="https://tailwindcss.com"></script>
-</head>
-<body class="bg-slate-100 text-slate-800 font-sans">
+const PIN_SECRETO = "1234"; // Cambia este número por la clave secreta de los administradores
 
-  <div class="max-w-3xl mx-auto p-4 sm:p-6">
-    <!-- Encabezado y Saldo -->
-    <header class="bg-slate-900 text-white rounded-2xl p-6 shadow-lg mb-6 flex flex-col sm:flex-row justify-between items-center">
-      <div>
-        <h1 class="text-2xl font-bold">Fondo Común del Trabajo</h1>
-        <p class="text-slate-400 text-sm">Control compartido de aportes y gastos</p>
-      </div>
-      <div class="mt-4 sm:mt-0 text-center sm:text-right">
-        <span class="text-xs uppercase tracking-wider text-slate-400">Saldo Actual</span>
-        <div id="saldo-total" class="text-3xl font-extrabold text-emerald-400">$0</div>
-      </div>
-    </header>
+function doGet() {
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const datos = hoja.getDataRange().getValues();
+  const filas = datos.slice(1).map(fila => ({
+    fecha: fila[0],
+    persona: fila[1],
+    concepto: fila[2],
+    tipo: fila[3],
+    monto: Number(fila[4])
+  }));
+  
+  return ContentService.createTextOutput(JSON.stringify(filas))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-    <!-- Formulario de Nuevo Movimiento -->
-    <section class="bg-white rounded-2xl p-6 shadow-sm mb-6">
-      <h2 class="text-lg font-semibold mb-4">Registrar Movimiento</h2>
-      <form id="form-movimiento" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input type="text" id="persona" placeholder="Tu nombre (ej. Juan)" required class="border rounded-lg p-2.5 text-sm">
-        <input type="text" id="concepto" placeholder="Concepto (ej. Café, Yerba, Aporte)" required class="border rounded-lg p-2.5 text-sm">
-        
-        <select id="tipo" class="border rounded-lg p-2.5 text-sm bg-white">
-          <option value="Ingreso">Ingreso (Puse plata al fondo)</option>
-          <option value="Gasto">Gasto (Compré algo para todos)</option>
-        </select>
+function doPost(e) {
+  const params = JSON.parse(e.postData.contents);
+  
+  // Solo exige PIN secreto si se intenta cargar un Gasto
+  if (params.tipo === "Gasto" && params.pin !== PIN_SECRETO) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "PIN de administrador incorrecto" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 
-        <input type="number" id="monto" placeholder="Monto ($)" min="1" step="any" required class="border rounded-lg p-2.5 text-sm">
-        <input type="password" id="pin" placeholder="PIN del grupo" required class="border rounded-lg p-2.5 text-sm">
-        
-        <button type="submit" id="btn-guardar" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg p-2.5 text-sm transition">
-          Guardar Registro
-        </button>
-      </form>
-      <p id="mensaje" class="text-sm mt-3 hidden"></p>
-    </section>
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const fechaActual = new Date().toLocaleDateString('es-AR');
+  
+  hoja.appendRow([
+    fechaActual,
+    params.persona,
+    params.concepto,
+    params.tipo,
+    Number(params.monto)
+  ]);
 
-    <!-- Tabla de Historial -->
-    <section class="bg-white rounded-2xl p-6 shadow-sm">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-lg font-semibold">Últimos Movimientos</h2>
-        <button onclick="cargarDatos()" class="text-xs text-blue-600 hover:underline">Actualizar lista</button>
-      </div>
-      
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b text-xs uppercase text-slate-500">
-              <th class="py-2">Fecha</th>
-              <th class="py-2">Persona</th>
-              <th class="py-2">Concepto</th>
-              <th class="py-2 text-right">Monto</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-cuerpo" class="text-sm divide-y">
-            <tr><td colspan="4" class="py-4 text-center text-slate-400">Cargando movimientos...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-  <script>
-    const SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_GOOGLE";
-
-    async function cargarDatos() {
-      const tbody = document.getElementById("tabla-cuerpo");
-      try {
-        const res = await fetch(SCRIPT_URL);
-        const datos = await res.json();
-        
-        let saldo = 0;
-        tbody.innerHTML = "";
-
-        if (datos.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">Aún no hay movimientos registrados.</td></tr>';
-        }
-
-        // Invertir para mostrar los más recientes primero
-        datos.slice().reverse().forEach(item => {
-          const esIngreso = item.tipo === "Ingreso";
-          saldo += esIngreso ? item.monto : -item.monto;
-
-          const fila = `
-            <tr class="hover:bg-slate-50">
-              <td class="py-3 text-slate-500 text-xs">${item.fecha}</td>
-              <td class="py-3 font-medium">${item.persona}</td>
-              <td class="py-3">${item.concepto}</td>
-              <td class="py-3 text-right font-semibold ${esIngreso ? 'text-emerald-600' : 'text-rose-600'}">
-                ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
-              </td>
-            </tr>
-          `;
-          tbody.innerHTML += fila;
-        });
-
-        const saldoEl = document.getElementById("saldo-total");
-        saldoEl.textContent = `$${saldo.toLocaleString('es-AR')}`;
-        saldoEl.className = `text-3xl font-extrabold ${saldo >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-      } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-rose-500">Error al conectar con Google Sheets. Verifica la URL.</td></tr>';
-      }
-    }
-
-    document.getElementById("form-movimiento").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("btn-guardar");
-      const msg = document.getElementById("mensaje");
-      
-      btn.disabled = true;
-      btn.textContent = "Guardando...";
-      msg.classList.add("hidden");
-
-      const payload = {
-        persona: document.getElementById("persona").value.trim(),
-        concepto: document.getElementById("concepto").value.trim(),
-        tipo: document.getElementById("tipo").value,
-        monto: document.getElementById("monto").value,
-        pin: document.getElementById("pin").value
-      };
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const resultado = await res.json();
-
-        if (resultado.status === "ok") {
-          document.getElementById("form-movimiento").reset();
-          mostrarMensaje("¡Movimiento registrado correctamente!", "text-emerald-600");
-          cargarDatos();
-        } else {
-          mostrarMensaje(resultado.message || "Error al guardar", "text-rose-600");
-        }
-      } catch (error) {
-        mostrarMensaje("Error de conexión al intentar guardar.", "text-rose-600");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Guardar Registro";
-      }
-    });
-
-    function mostrarMensaje(texto, claseColor) {
-      const msg = document.getElementById("mensaje");
-      msg.textContent = texto;
-      msg.className = `text-sm mt-3 font-medium ${claseColor}`;
-      msg.classList.remove("hidden");
-    }
-
-    // Cargar datos al abrir la página
-    cargarDatos();
-  </script>
-</body>
-</html>
