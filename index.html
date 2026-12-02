@@ -83,12 +83,14 @@
         <button onclick="copiarAlias()" id="btn-copiar" class="btn-dorado">Copiar</button>
       </div>
     </section>
-    <nav class="tabs">
+        <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
-      <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos y Saldos</button>
-      <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado Oficial</button>
+      <button onclick="mostrarVista('vista-estado')" id="tab-estado" class="tab-btn">👥 Estado por Integrante</button>
+      <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
+      <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado</button>
       <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Cargar Gasto</button>
     </nav>
+
 
     <section id="vista-pagar" class="card">
       <h2>Paso 2: Informar Pago de Cuota</h2>
@@ -96,7 +98,10 @@
       <form id="form-pago">
         <div class="campo-grupo">
           <label>Jerarquía, Nombre y Apellido</label>
-          <input type="text" id="pago-persona" placeholder="Ej: Cabo 1ro Juan Pérez" required>
+                    <select id="pago-persona" required style="width:100%;padding:12px 15px;border:2px solid #cbd5e1;border-radius:12px;font-size:14px;background:white;">
+            <option value="">-- Selecciona tu Jerarquía y Nombre --</option>
+          </select>
+
         </div>
                <div class="campo-grupo">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
