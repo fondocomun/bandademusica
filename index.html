@@ -326,8 +326,10 @@
         const resultado = await res.json();
         if (resultado.status === "ok") {
           const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Adjunto comprobante de transferencia)_`;
-          const urlWA1 = `https://wa.me{TEL_ADMIN_1}?text=${encodeURIComponent(textoWA)}`;
-          const urlWA2 = `https://wa.me{TEL_ADMIN_2}?text=${encodeURIComponent(textoWA)}`;
+                  const urlWA1 = `https://wa.me/${TEL_ADMIN_1.replace('+', '')}?text=${encodeURIComponent(textoWA)}`;
+          const urlWA2 = `https://wa.me/${TEL_ADMIN_2.replace('+', '')}?text=${encodeURIComponent(textoWA)}`;
+
+
           document.getElementById("link-wa-1").href = urlWA1;
           document.getElementById("link-wa-2").href = urlWA2;
           document.getElementById("panel-whatsapp-doble").classList.remove("oculto");
