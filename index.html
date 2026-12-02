@@ -509,58 +509,106 @@
       }
     }
 
-    const DEUDORES = [
-      { nombre: "SUBOF. MY. SANTANA MIRTA MABEL", deuda: 3000 },
-      { nombre: "SUBOF. PPAL. CASCO ELIAS EDUARDO", deuda: 3000 },
-      { nombre: "SUBOF. PPAL. HAMMER EMILIO CESAR", deuda: 14000 },
-      { nombre: "SUBOF. PPAL. MARTINEZ ROBERTO PABLO", deuda: 23000 },
-      { nombre: "SUBOF. PPAL. MORALES DIEGO ANDRES", deuda: 3000 },
-      { nombre: "SUBOF. PPAL. SENA FABIAN ALEJANDRO", deuda: 3000 },
-      { nombre: "SGTO. AYTE. BATISTA LUIS ALBERTO", deuda: 8000 },
-      { nombre: "SUBOF. PPAL. BAEZ RUBEN", deuda: 1500 },
-      { nombre: "SGTO. AYTE. RIOS ROBERTO DAMIAN", deuda: 6000 },
-      { nombre: "SGTO. 1° MONZON SERGIO ALEXIS", deuda: 12000 },
-      { nombre: "SGTO. 1° PEREYRA MIRIAM ELIZABETH", deuda: 3000 },
-      { nombre: "SGTO. 1° KUCUK IVAN JAVIER", deuda: 3000 },
-      { nombre: "SGTO. 1° BARRIONUEVO MARIO LUIS", deuda: 3000 },
-      { nombre: "SGTO. BENITEZ ARNALDO ANDRES", deuda: 3000 },
-      { nombre: "SGTO. MBOMBAJ VICTOR GERMAN", deuda: 3000 },
-      { nombre: "SGTO. CABALLERO LUCAS JAVIER", deuda: 3000 },
-      { nombre: "SGTO. FULCO FELIPE ALEJANDRO", deuda: 3000 },
-      { nombre: "SGTO. CANTERO MIGUEL ANGEL", deuda: 6000 },
-      { nombre: "SGTO. CANTERO DIEGO RAMON", deuda: 3000 },
-      { nombre: "SGTO. LOPEZ ORLANDO JAVIER", deuda: 3000 },
-      { nombre: "CABO 1 KUSCZAK ALAN MARTIN", deuda: 6000 },
-      { nombre: "CABO 1 BRITEZ LUCAS MATIAS", deuda: 1500 },
-      { nombre: "CABO 1 RODRIGUEZ DO SANTOS JUAN CARLOS", deuda: 3000 },
-      { nombre: "CABO 1 FERREYRA ESTEBAN DARIO D.", deuda: 3000 },
-      { nombre: "CABO 1 ROMERO ADRIAN EZEQUIEL", deuda: 3000 },
-      { nombre: "CABO MACHADO RAUL ALEJANDRO", deuda: 3000 },
-      { nombre: "CABO ADORNO MARCELO JAVIER", deuda: 3000 },
-      { nombre: "CABO LOPEZ ALEJANDRO ALBERTO", deuda: 6000 },
-      { nombre: "CABO MENDEZ DIEGO FABIAN", deuda: 3000 },
-      { nombre: "AGENTE SOSA NAHIARA PRISCILA", deuda: 3000 },
-      { nombre: "AGENTE MATTOZO EMANUEL", deuda: 3000 },
-      { nombre: "AGENTE ROTELA EMANUEL", deuda: 3000 }
-    ];
+        // Deudas históricas previas a Diciembre 2026 (se mantienen y se les suman los meses vencidos impagos)
+    const DEUDA_HISTORICA_INICIAL = {
+      "SUBOF. MY. SANTANA MIRTA MABEL": 3000,
+      "SUBOF. PPAL. CASCO ELIAS EDUARDO": 3000,
+      "SUBOF. PPAL. HAMMER EMILIO CESAR": 14000,
+      "SUBOF. PPAL. MARTINEZ ROBERTO PABLO": 23000,
+      "SUBOF. PPAL. MORALES DIEGO ANDRES": 3000,
+      "SUBOF. PPAL. SENA FABIAN ALEJANDRO": 3000,
+      "SGTO. AYTE. BATISTA LUIS ALBERTO": 8000,
+      "SUBOF. PPAL. BAEZ RUBEN": 1500,
+      "SGTO. AYTE. RIOS ROBERTO DAMIAN": 6000,
+      "SGTO. 1° MONZON SERGIO ALEXIS": 12000,
+      "SGTO. 1° PEREYRA MIRIAM ELIZABETH": 3000,
+      "SGTO. 1° KUCUK IVAN JAVIER": 3000,
+      "SGTO. 1° BARRIONUEVO MARIO LUIS": 3000,
+      "SGTO. BENITEZ ARNALDO ANDRES": 3000,
+      "SGTO. MBOMBAJ VICTOR GERMAN": 3000,
+      "SGTO. CABALLERO LUCAS JAVIER": 3000,
+      "SGTO. FULCO FELIPE ALEJANDRO": 3000,
+      "SGTO. CANTERO MIGUEL ANGEL": 6000,
+      "SGTO. CANTERO DIEGO RAMON": 3000,
+      "SGTO. LOPEZ ORLANDO JAVIER": 3000,
+      "CABO 1 KUSCZAK ALAN MARTIN": 6000,
+      "CABO 1 BRITEZ LUCAS MATIAS": 1500,
+      "CABO 1 RODRIGUEZ DO SANTOS JUAN CARLOS": 3000,
+      "CABO 1 FERREYRA ESTEBAN DARIO D.": 3000,
+      "CABO 1 ROMERO ADRIAN EZEQUIEL": 3000,
+      "CABO MACHADO RAUL ALEJANDRO": 3000,
+      "CABO ADORNO MARCELO JAVIER": 3000,
+      "CABO LOPEZ ALEJANDRO ALBERTO": 6000,
+      "CABO MENDEZ DIEGO FABIAN": 3000,
+      "AGENTE SOSA NAHIARA PRISCILA": 3000,
+      "AGENTE MATTOZO EMANUEL": 3000,
+      "AGENTE ROTELA EMANUEL": 3000
+    };
 
-           let pagosAprobadosPorPersona = {};
+    // Devuelve todos los meses desde Diciembre 2026 cuyo vencimiento (día 10) ya pasó
+    function obtenerMesesVencidosExigibles() {
+      const hoy = new Date();
+      const anioActual = hoy.getFullYear();
+      const mesActual = hoy.getMonth(); // 0 = Enero ... 11 = Diciembre
+      const diaActual = hoy.getDate();
+
+      const vencidos = [];
+      let anio = 2026;
+      let mes = 11; // Arranca en Diciembre 2026
+
+      while (anio < anioActual || (anio === anioActual && mes <= mesActual)) {
+        const esMesEnCurso = (anio === anioActual && mes === mesActual);
+        // Si es un mes pasado O si ya pasó el día 10 del mes actual, es exigible
+        if (!esMesEnCurso || diaActual > 10) {
+          vencidos.push(`${MESES_NOMBRES[mes]} ${anio}`);
+        }
+        mes++;
+        if (mes > 11) {
+          mes = 0;
+          anio++;
+        }
+      }
+      return vencidos;
+    }
+
+    let pagosAprobadosPorPersona = {};
+    let mesesPagadosPorPersona = {};
 
     function mostrarDeudoresYRestar() {
       const grid = document.getElementById("lista-deudores-grid");
+      const mesesExigibles = obtenerMesesVencidosExigibles();
       let totalDeuda = 0;
       grid.innerHTML = "";
 
-      DEUDORES.forEach(d => {
-        const abonado = pagosAprobadosPorPersona[d.nombre] || 0;
-        const deudaRestante = Math.max(0, d.deuda - abonado);
+      // Evalúa a TODOS los integrantes del Departamento automáticamente
+      INTEGRANTES.forEach(nombre => {
+        const deudaBase = DEUDA_HISTORICA_INICIAL[nombre] || 0;
+        const abonadoTotal = pagosAprobadosPorPersona[nombre] || 0;
+        const mesesPagados = mesesPagadosPorPersona[nombre] || new Set();
 
-        if (deudaRestante > 0) {
-          totalDeuda += deudaRestante;
+        // 1. Calcula qué meses exigibles (post-día 10) NO fueron abonados
+        const mesesAdeudadosNuevos = mesesExigibles.filter(m => !mesesPagados.has(m));
+        const deudaPorMesesNuevos = mesesAdeudadosNuevos.length * VALOR_CUOTA;
+
+        // 2. Descuenta de la deuda histórica los pagos que no correspondan a meses futuros exigibles
+        const pagosAplicablesAHistorico = Math.max(0, abonadoTotal - (mesesExigibles.filter(m => mesesPagados.has(m)).length * VALOR_CUOTA));
+        const deudaHistoricaRestante = Math.max(0, deudaBase - pagosAplicablesAHistorico);
+
+        const deudaTotalPersona = deudaHistoricaRestante + deudaPorMesesNuevos;
+
+        if (deudaTotalPersona > 0) {
+          totalDeuda += deudaTotalPersona;
+          const detalleMeses = mesesAdeudadosNuevos.length > 0
+            ? `<div style="font-size:10px;color:#991b1b;margin-top:3px;">Vencido impago: ${mesesAdeudadosNuevos.join(", ")}</div>`
+            : "";
+
           grid.innerHTML += `
             <div style="background:#fee2e2;border:1px solid #f87171;border-left:5px solid #dc2626;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="font-size:12px;font-weight:800;color:#7f1d1d;">${d.nombre}</span>
-              <span style="font-size:14px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${deudaRestante.toLocaleString('es-AR')}</span>
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#7f1d1d;">${nombre}</div>
+                ${detalleMeses}
+              </div>
+              <span style="font-size:14px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${deudaTotalPersona.toLocaleString('es-AR')}</span>
             </div>`;
         }
       });
@@ -586,6 +634,7 @@
         const res = await fetch(SCRIPT_URL);
         const datos = await res.json();
         pagosAprobadosPorPersona = {};
+        mesesPagadosPorPersona = {};
         let cajaReal = 0;
 
         datos.forEach(item => {
@@ -595,6 +644,16 @@
             cajaReal += esIngreso ? item.monto : -item.monto;
             if (esIngreso) {
               pagosAprobadosPorPersona[item.persona] = (pagosAprobadosPorPersona[item.persona] || 0) + item.monto;
+
+              // Registra exactamente qué meses pagó esta persona (ej: "Diciembre 2026")
+              if (!mesesPagadosPorPersona[item.persona]) {
+                mesesPagadosPorPersona[item.persona] = new Set();
+              }
+              const conceptoLimpio = item.concepto.replace(/^Cuota:\s*/i, "");
+              conceptoLimpio.split(",").forEach(m => {
+                const mesTrim = m.trim();
+                if (mesTrim) mesesPagadosPorPersona[item.persona].add(mesTrim);
+              });
             }
           }
         });
