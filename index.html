@@ -542,7 +542,7 @@
       { nombre: "AGENTE ROTELA EMANUEL", deuda: 3000 }
     ];
 
-    function mostrarDeudoresYRestar() {
+        function mostrarDeudoresYRestar() {
       const grid = document.getElementById("lista-deudores-grid");
       let totalDeuda = 0;
       grid.innerHTML = "";
@@ -557,15 +557,16 @@
       document.getElementById("total-deuda-box").textContent = `-$${totalDeuda.toLocaleString('es-AR')}`;
 
       const saldoEl = document.getElementById("saldo-total");
-      const cajaActual = Number(saldoEl.textContent.replace(/[^0-9-]/g, "")) || 0;
-      const saldoNeto = cajaActual - totalDeuda;
-      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaActual.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
-      saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
+      if (!saldoEl.textContent.includes("Deuda:")) {
+        const cajaActual = Number(saldoEl.textContent.replace(/[^0-9-]/g, "")) || 0;
+        const saldoNeto = cajaActual - totalDeuda;
+        saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaActual.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
+        saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
+      }
     }
-    setTimeout(mostrarDeudoresYRestar, 1500);
 
     cambiarAnio();
-    cargarDatos();
+    cargarDatos().then(() => mostrarDeudoresYRestar());
   </script>
 </body>
 </html>
