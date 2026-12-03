@@ -25,7 +25,7 @@
     .alias-texto { font-family: monospace; font-size: 18px; font-weight: bold; color: var(--dorado); }
     .btn-dorado { background: var(--dorado); color: #0f172a; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
     .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .tab-btn { background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab-btn { background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .tab-btn.activo { background: var(--dorado); color: #0f172a; border-color: var(--dorado); }
     .card { background: #ffffff; border-radius: 20px; padding: 28px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
     .card h2 { font-size: 20px; color: #0f172a; margin-bottom: 6px; }
@@ -49,6 +49,13 @@
     .oculto { display: none !important; }
     .firmas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-top: 40px; text-align: center; font-size: 12px; }
     .firma-linea { border-top: 1px solid #64748b; padding-top: 8px; }
+    .grid-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+    .foto-card { border: 2px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #f8fafc; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+    .foto-card:hover { transform: translateY(-2px); border-color: var(--azul-brillante); }
+    .foto-card img { width: 100%; height: 170px; object-fit: cover; display: block; background: #e2e8f0; }
+    .foto-info { padding: 10px 12px; }
+    .modal-visor { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: pointer; }
+    .modal-visor img { max-width: 100%; max-height: 82vh; border-radius: 12px; border: 3px solid var(--dorado); box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
     footer { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 30px; line-height: 1.6; }
     @media (max-width: 600px) { .wa-grid { grid-template-columns: 1fr; } .saldo-box { width: 100%; text-align: center; } }
   </style>
@@ -69,11 +76,12 @@
         <div id="saldo-total" class="saldo-valor">$0</div>
       </div>
     </header>
+
     <section class="banco-card">
       <div>
         <div style="font-size:11px;text-transform:uppercase;color:#bfdbfe;font-weight:800;">Paso 1: Transferencia Bancaria</div>
         <div style="font-size:15px;margin-top:4px;">Depositario: <strong>Sgto. 1ro Emiliano Rubin Ferreyra</strong></div>
-        <div style="font-size:12px;color:#dbeafe;margin-top:2px;">Luego informa tus meses abajo y envía el comprobante.</div>
+        <div style="font-size:12px;color:#dbeafe;margin-top:2px;">Luego informa tus meses abajo y adjunta el comprobante.</div>
       </div>
       <div class="alias-pill">
         <div>
@@ -83,27 +91,28 @@
         <button onclick="copiarAlias()" id="btn-copiar" class="btn-dorado">Copiar</button>
       </div>
     </section>
-            <nav class="tabs">
+
+    <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
       <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
       <button onclick="mostrarVista('vista-deudores')" id="tab-deudores" class="tab-btn" style="background:rgba(220,38,38,0.25);border-color:#f87171;">🚨 Deudores</button>
+      <button onclick="mostrarVista('vista-galeria-pagos')" id="tab-galeria-pagos" class="tab-btn">🧾 Comprobantes Pagos</button>
+      <button onclick="mostrarVista('vista-galeria-gastos')" id="tab-galeria-gastos" class="tab-btn">🛍️ Comprobantes Gastos</button>
       <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado</button>
       <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Administración</button>
     </nav>
-
-
     <section id="vista-pagar" class="card">
       <h2>Paso 2: Informar Pago de Cuota</h2>
-      <p class="card-desc">Ingresa tu jerarquía y nombre, marca los meses que abonaste y el sistema sumará todo automáticamente.</p>
+      <p class="card-desc">Selecciona tu jerarquía y nombre, marca los meses que abonaste y adjunta la captura del comprobante.</p>
       <form id="form-pago">
         <div class="campo-grupo">
           <label>Jerarquía, Nombre y Apellido</label>
-                    <select id="pago-persona" required style="width:100%;padding:12px 15px;border:2px solid #cbd5e1;border-radius:12px;font-size:14px;background:white;">
+          <select id="pago-persona" required style="width:100%;padding:12px 15px;border:2px solid #cbd5e1;border-radius:12px;font-size:14px;background:white;">
             <option value="">-- Selecciona tu Jerarquía y Nombre --</option>
           </select>
-
         </div>
-               <div class="campo-grupo">
+
+        <div class="campo-grupo">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <label style="margin-bottom:0;">Marca los meses a pagar ($1.500 c/u)</label>
             <select id="selector-anio" onchange="cambiarAnio()" style="padding:6px 12px;border:2px solid #1d4ed8;border-radius:8px;font-weight:800;color:#0f172a;background:#eff6ff;cursor:pointer;">
@@ -113,6 +122,11 @@
             </select>
           </div>
           <div class="grid-meses" id="grid-meses"></div>
+        </div>
+
+        <div class="campo-grupo">
+          <label>Foto o Captura del Comprobante de Transferencia</label>
+          <input type="file" id="pago-foto" accept="image/*" style="width:100%;padding:10px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;">
         </div>
 
         <div class="resumen-box">
@@ -127,9 +141,10 @@
         </div>
         <button type="submit" id="btn-enviar-pago" class="btn-verde">✅ Registrar Pago y Enviar WhatsApp</button>
       </form>
+
       <div id="panel-whatsapp-doble" class="wa-panel oculto">
-        <div style="font-weight:800;color:#065f46;font-size:15px;">🎉 ¡Pago sumado al Fondo Común!</div>
-        <p style="font-size:13px;color:#047857;margin-top:4px;">Toca ambos botones para enviar el comprobante a los dos administradores:</p>
+        <div style="font-weight:800;color:#065f46;font-size:15px;">🎉 ¡Pago registrado y comprobante subido!</div>
+        <p style="font-size:13px;color:#047857;margin-top:4px;">Toca ambos botones para avisar por WhatsApp a los dos administradores:</p>
         <div class="wa-grid">
           <a id="link-wa-1" href="#" target="_blank" class="wa-btn">📲 1. Enviar a Sgto. 1ro Emiliano</a>
           <a id="link-wa-2" href="#" target="_blank" class="wa-btn">📲 2. Enviar a Cabo 1ro Ezequiel</a>
@@ -137,7 +152,6 @@
       </div>
       <p id="mensaje-pago" class="oculto" style="margin-top:15px;font-weight:700;font-size:14px;"></p>
     </section>
-
     <section id="vista-movimientos" class="card oculto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
         <div>
@@ -153,6 +167,7 @@
         </table>
       </div>
     </section>
+
     <section id="vista-deudores" class="card oculto" style="border: 2px solid #fca5a5; background: #fef2f2;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
         <div>
@@ -167,6 +182,27 @@
       <div id="lista-deudores-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;"></div>
     </section>
 
+    <section id="vista-galeria-pagos" class="card oculto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <div>
+          <h2>🧾 Galería de Comprobantes de Pago</h2>
+          <p class="card-desc" style="margin-bottom:0;">Comprobantes de transferencias aprobadas del personal (toca para ampliar)</p>
+        </div>
+        <button onclick="cargarDatos()" class="btn-dorado">↻ Actualizar</button>
+      </div>
+      <div id="grid-galeria-pagos" class="grid-galeria"></div>
+    </section>
+
+    <section id="vista-galeria-gastos" class="card oculto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <div>
+          <h2>🛍️ Galería de Comprobantes de Gastos</h2>
+          <p class="card-desc" style="margin-bottom:0;">Tickets y facturas de compras aprobadas (toca para ampliar)</p>
+        </div>
+        <button onclick="cargarDatos()" class="btn-dorado">↻ Actualizar</button>
+      </div>
+      <div id="grid-galeria-gastos" class="grid-galeria"></div>
+    </section>
     <section id="vista-comunicado" class="card oculto" style="line-height:1.65;font-size:14px;">
       <div style="border-bottom:2px solid #e2e8f0;padding-bottom:15px;margin-bottom:15px;">
         <h2 style="font-size:18px;text-transform:uppercase;">COMUNICADO FORMAL DE ADMINISTRACIÓN Y CONTROL DE FONDOS</h2>
@@ -190,9 +226,9 @@
       </div>
     </section>
 
-        <section id="vista-admin" class="card oculto">
+    <section id="vista-admin" class="card oculto">
       <h2>⏳ Pagos Pendientes de Aprobación</h2>
-      <p class="card-desc">Verifica el comprobante recibido por WhatsApp antes de acreditar el pago al Fondo Común.</p>
+      <p class="card-desc">Verifica el comprobante adjunto o recibido por WhatsApp antes de acreditar el pago al Fondo Común.</p>
       
       <div class="campo-grupo">
         <input type="password" id="admin-pin-global" placeholder="Ingresa el PIN de Administrador para aprobar o cargar gastos">
@@ -210,6 +246,10 @@
         <input type="text" id="gasto-persona" placeholder="Responsable de la compra" required>
         <input type="text" id="gasto-concepto" placeholder="Detalle de la compra aprobada" required>
         <input type="number" id="gasto-monto" placeholder="Monto gastado ($)" min="1" step="any" required>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:#334155;margin-bottom:6px;">Foto del Ticket / Factura de Compra</label>
+          <input type="file" id="gasto-foto" accept="image/*" style="width:100%;padding:10px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;">
+        </div>
         <button type="submit" id="btn-guardar-gasto" class="btn-rojo">Descontar Gasto del Fondo</button>
       </form>
       <p id="mensaje-gasto" class="oculto" style="margin-top:15px;font-weight:700;font-size:14px;"></p>
@@ -221,13 +261,18 @@
     </footer>
   </div>
 
-    <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_tf2x33P8nup88RHw4IuVaEP_JrTBZsJPRXTLqTuAEjiKSRfU-x3CYaAbLfJbZA01Ug/exec";
+  <div id="modal-visor" class="modal-visor oculto" onclick="this.classList.add('oculto')">
+    <img id="modal-visor-img" src="" alt="Comprobante ampliado">
+    <div id="modal-visor-texto" style="color:white;margin-top:12px;font-size:13px;font-weight:700;text-align:center;"></div>
+    <div style="color:#94a3b8;font-size:11px;margin-top:4px;">Toca en cualquier parte para cerrar</div>
+  </div>
+  <script>
+    const SCRIPT_URL = "https://google.com";
     const TEL_ADMIN_1 = "+5493764130652";
     const TEL_ADMIN_2 = "+5493765131387";
     const VALOR_CUOTA = 1500;
 
-       const INTEGRANTES = [
+    const INTEGRANTES = [
       "SUBCRIO. AGUILAR HORACIO JAVIER",
       "OF. AYTE. GUTIERREZ JULIO RICARDO DE J.",
       "OF. AYTE. NUÑEZ RIVERO KARINA ELIZABETH",
@@ -272,6 +317,40 @@
       "AGENTE MATTOZO EMANUEL",
       "AGENTE ROTELA EMANUEL",
     ];
+    const DEUDA_HISTORICA_INICIAL = {
+      "SUBOF. MY. SANTANA MIRTA MABEL": 3000,
+      "SUBOF. PPAL. CASCO ELIAS EDUARDO": 3000,
+      "SUBOF. PPAL. HAMMER EMILIO CESAR": 14000,
+      "SUBOF. PPAL. MARTINEZ ROBERTO PABLO": 23000,
+      "SUBOF. PPAL. MORALES DIEGO ANDRES": 3000,
+      "SUBOF. PPAL. SENA FABIAN ALEJANDRO": 3000,
+      "SGTO. AYTE. BATISTA LUIS ALBERTO": 8000,
+      "SUBOF. PPAL. BAEZ RUBEN": 1500,
+      "SGTO. AYTE. RIOS ROBERTO DAMIAN": 6000,
+      "SGTO. 1° MONZON SERGIO ALEXIS": 12000,
+      "SGTO. 1° PEREYRA MIRIAM ELIZABETH": 3000,
+      "SGTO. 1° KUCUK IVAN JAVIER": 3000,
+      "SGTO. 1° BARRIONUEVO MARIO LUIS": 3000,
+      "SGTO. BENITEZ ARNALDO ANDRES": 3000,
+      "SGTO. MBOMBAJ VICTOR GERMAN": 3000,
+      "SGTO. CABALLERO LUCAS JAVIER": 3000,
+      "SGTO. FULCO FELIPE ALEJANDRO": 3000,
+      "SGTO. CANTERO MIGUEL ANGEL": 6000,
+      "SGTO. CANTERO DIEGO RAMON": 3000,
+      "SGTO. LOPEZ ORLANDO JAVIER": 3000,
+      "CABO 1 KUSCZAK ALAN MARTIN": 6000,
+      "CABO 1 BRITEZ LUCAS MATIAS": 1500,
+      "CABO 1 RODRIGUEZ DO SANTOS JUAN CARLOS": 3000,
+      "CABO 1 FERREYRA ESTEBAN DARIO D.": 3000,
+      "CABO 1 ROMERO ADRIAN EZEQUIEL": 3000,
+      "CABO MACHADO RAUL ALEJANDRO": 3000,
+      "CABO ADORNO MARCELO JAVIER": 3000,
+      "CABO LOPEZ ALEJANDRO ALBERTO": 6000,
+      "CABO MENDEZ DIEGO FABIAN": 3000,
+      "AGENTE SOSA NAHIARA PRISCILA": 3000,
+      "AGENTE MATTOZO EMANUEL": 3000,
+      "AGENTE ROTELA EMANUEL": 3000
+    };
 
     const selectPersona = document.getElementById("pago-persona");
     INTEGRANTES.forEach(nombre => {
@@ -281,7 +360,6 @@
       selectPersona.appendChild(opt);
     });
 
-
     const MESES_NOMBRES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
     const mesesSeleccionadosSet = new Set();
 
@@ -289,10 +367,7 @@
       const anio = document.getElementById("selector-anio").value;
       const grid = document.getElementById("grid-meses");
       grid.innerHTML = "";
-     const mesInicio = 0;
-
-
-      for (let i = mesInicio; i < 12; i++) {
+      for (let i = 0; i < 12; i++) {
         const valorCompleto = `${MESES_NOMBRES[i]} ${anio}`;
         const estaMarcado = mesesSeleccionadosSet.has(valorCompleto) ? "checked" : "";
         const label = document.createElement("label");
@@ -319,20 +394,54 @@
       document.getElementById("lista-meses-texto").textContent = seleccionados.length > 0 ? seleccionados.join(", ") : "Ningún mes seleccionado";
       document.getElementById("total-pagar").textContent = `$${total.toLocaleString('es-AR')}`;
     }
-
     function mostrarVista(vistaId) {
-      ["vista-pagar","vista-movimientos","vista-deudores","vista-comunicado","vista-admin"].forEach(id => document.getElementById(id).classList.add("oculto"));
-      ["tab-pagar","tab-movimientos","tab-deudores","tab-comunicado","tab-admin"].forEach(id => document.getElementById(id).classList.remove("activo"));
+      ["vista-pagar","vista-movimientos","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("oculto");
+      });
+      ["tab-pagar","tab-movimientos","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
+        const tab = document.getElementById(id);
+        if (tab) tab.classList.remove("activo");
+      });
       document.getElementById(vistaId).classList.remove("oculto");
       document.getElementById(vistaId.replace("vista-","tab-")).classList.add("activo");
     }
-
 
     function copiarAlias() {
       navigator.clipboard.writeText("esteban.motor");
       const btn = document.getElementById("btn-copiar");
       btn.textContent = "¡Copiado!";
       setTimeout(() => { btn.textContent = "Copiar"; }, 2000);
+    }
+
+    function abrirVisor(url, texto) {
+      document.getElementById("modal-visor-img").src = url;
+      document.getElementById("modal-visor-texto").textContent = texto || "";
+      document.getElementById("modal-visor").classList.remove("oculto");
+    }
+
+    function comprimirImagen(inputEl) {
+      return new Promise((resolve) => {
+        const archivo = inputEl && inputEl.files ? inputEl.files[0] : null;
+        if (!archivo) return resolve({ imagenBase64: "", imagenTipo: "" });
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxAncho = 900;
+            const escala = Math.min(1, maxAncho / img.width);
+            canvas.width = img.width * escala;
+            canvas.height = img.height * escala;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+            resolve({ imagenBase64: dataUrl.split(",")[1], imagenTipo: "image/jpeg" });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(archivo);
+      });
     }
 
     document.getElementById("form-pago").addEventListener("submit", async (e) => {
@@ -344,18 +453,26 @@
         msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
       }
       const btn = document.getElementById("btn-enviar-pago");
-      btn.disabled = true; btn.textContent = "Registrando pago..."; msg.classList.add("oculto");
+      btn.disabled = true; btn.textContent = "Subiendo comprobante y registrando..."; msg.classList.add("oculto");
+
       const persona = document.getElementById("pago-persona").value.trim();
       const total = seleccionados.length * VALOR_CUOTA;
       const concepto = `Cuota: ${seleccionados.join(", ")}`;
+      const fotoData = await comprimirImagen(document.getElementById("pago-foto"));
+
       try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ persona, concepto, tipo: "Ingreso", monto: total, pin: "PAGO_INTEGRANTE" }) });
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            persona, concepto, tipo: "Ingreso", monto: total, pin: "PAGO_INTEGRANTE",
+            imagenBase64: fotoData.imagenBase64, imagenTipo: fotoData.imagenTipo
+          })
+        });
         const resultado = await res.json();
         if (resultado.status === "ok") {
-          const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Adjunto comprobante de transferencia)_`;
-                  const urlWA1 = `https://wa.me/${TEL_ADMIN_1.replace('+', '')}?text=${encodeURIComponent(textoWA)}`;
-          const urlWA2 = `https://wa.me/${TEL_ADMIN_2.replace('+', '')}?text=${encodeURIComponent(textoWA)}`;
-
+          const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Comprobante cargado en la web)_`;
+          const urlWA1 = `https://wa.me{TEL_ADMIN_1.replace('+', '')}?text=${encodeURIComponent(textoWA)}`;
+          const urlWA2 = `https://wa.me{TEL_ADMIN_2.replace('+', '')}?text=${encodeURIComponent(textoWA)}`;
 
           document.getElementById("link-wa-1").href = urlWA1;
           document.getElementById("link-wa-2").href = urlWA2;
@@ -375,8 +492,7 @@
         btn.disabled = false; btn.textContent = "✅ Registrar Pago y Enviar WhatsApp";
       }
     });
-
-       document.getElementById("form-gasto").addEventListener("submit", async (e) => {
+        document.getElementById("form-gasto").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btn-guardar-gasto");
       const msg = document.getElementById("mensaje-gasto");
@@ -385,7 +501,9 @@
         msg.textContent = "⚠️ Ingresa primero el PIN de Administrador arriba.";
         msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
       }
-      btn.disabled = true; btn.textContent = "Guardando egreso..."; msg.classList.add("oculto");
+      btn.disabled = true; btn.textContent = "Subiendo comprobante y guardando..."; msg.classList.add("oculto");
+      const fotoData = await comprimirImagen(document.getElementById("gasto-foto"));
+
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
@@ -394,13 +512,15 @@
             concepto: document.getElementById("gasto-concepto").value.trim(),
             tipo: "Gasto",
             monto: document.getElementById("gasto-monto").value,
-            pin: pin
+            pin: pin,
+            imagenBase64: fotoData.imagenBase64,
+            imagenTipo: fotoData.imagenTipo
           })
         });
         const resultado = await res.json();
         if (resultado.status === "ok") {
           document.getElementById("form-gasto").reset();
-          msg.textContent = "✅ Gasto descontado correctamente.";
+          msg.textContent = "✅ Gasto descontado y comprobante guardado.";
           msg.style.color = "#059669"; msg.classList.remove("oculto");
           cargarDatos();
         } else {
@@ -440,160 +560,42 @@
       }
     }
 
-    async function cargarDatos() {
-      const tbody = document.getElementById("tabla-cuerpo");
-      const contPendientes = document.getElementById("lista-pendientes");
-      try {
-        const res = await fetch(SCRIPT_URL);
-        const datos = await res.json();
-        let saldo = 0;
-        tbody.innerHTML = "";
-        contPendientes.innerHTML = "";
-        let hayPendientes = false;
-
-        if (datos.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
-        }
-
-        datos.slice().reverse().forEach(item => {
-          const esIngreso = item.tipo === "Ingreso";
-          const estado = item.estado || "Aprobado";
-
-          if (estado === "Aprobado") {
-            saldo += esIngreso ? item.monto : -item.monto;
-          }
-
-          let badgeEstado = "";
-          if (estado === "Pendiente") {
-            badgeEstado = `<span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">⏳ Pendiente</span>`;
-          } else if (estado === "Rechazado") {
-            badgeEstado = `<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">❌ Rechazado</span>`;
-          }
-
-          tbody.innerHTML += `
-            <tr style="${estado === 'Rechazado' ? 'opacity:0.5;text-decoration:line-through;' : ''}">
-              <td style="color:#64748b;font-size:12px;">${item.fecha}</td>
-              <td style="font-weight:700;">${item.persona}</td>
-              <td style="color:#475569;">${item.concepto}${badgeEstado}</td>
-              <td style="text-align:right;font-weight:800;color:${estado !== 'Aprobado' ? '#94a3b8' : (esIngreso ? '#059669' : '#dc2626')};">
-                ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
-              </td>
-            </tr>`;
-
-          if (estado === "Pendiente" && esIngreso) {
-            hayPendientes = true;
-            contPendientes.innerHTML += `
-              <div style="border:2px solid #fde68a;background:#fffbeb;border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-                <div>
-                  <div style="font-weight:800;color:#0f172a;font-size:14px;">${item.persona}</div>
-                  <div style="font-size:13px;color:#475569;">${item.concepto} • <span style="font-size:11px;color:#64748b;">(${item.fecha})</span></div>
-                  <div style="font-weight:900;color:#059669;font-size:16px;margin-top:3px;">+$${item.monto.toLocaleString('es-AR')}</div>
-                </div>
-                <div style="display:flex;gap:8px;">
-                  <button type="button" onclick="gestionarPago(${item.fila}, 'Aprobado')" style="background:#059669;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Aprobar</button>
-                  <button type="button" onclick="gestionarPago(${item.fila}, 'Rechazado')" style="background:#dc2626;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Rechazar</button>
-                </div>
-              </div>`;
-          }
-        });
-
-        if (!hayPendientes) {
-          contPendientes.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ No hay pagos pendientes de aprobación.</p>';
-        }
-
-        const saldoEl = document.getElementById("saldo-total");
-        saldoEl.textContent = `$${saldo.toLocaleString('es-AR')}`;
-        saldoEl.style.color = saldo >= 0 ? '#34d399' : '#f87171';
-      } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Falta conectar la planilla de Google Sheets.</td></tr>';
-      }
-    }
-
-        // Deudas históricas previas a Diciembre 2026 (se mantienen y se les suman los meses vencidos impagos)
-    const DEUDA_HISTORICA_INICIAL = {
-      "SUBOF. MY. SANTANA MIRTA MABEL": 3000,
-      "SUBOF. PPAL. CASCO ELIAS EDUARDO": 3000,
-      "SUBOF. PPAL. HAMMER EMILIO CESAR": 14000,
-      "SUBOF. PPAL. MARTINEZ ROBERTO PABLO": 23000,
-      "SUBOF. PPAL. MORALES DIEGO ANDRES": 3000,
-      "SUBOF. PPAL. SENA FABIAN ALEJANDRO": 3000,
-      "SGTO. AYTE. BATISTA LUIS ALBERTO": 8000,
-      "SUBOF. PPAL. BAEZ RUBEN": 1500,
-      "SGTO. AYTE. RIOS ROBERTO DAMIAN": 6000,
-      "SGTO. 1° MONZON SERGIO ALEXIS": 12000,
-      "SGTO. 1° PEREYRA MIRIAM ELIZABETH": 3000,
-      "SGTO. 1° KUCUK IVAN JAVIER": 3000,
-      "SGTO. 1° BARRIONUEVO MARIO LUIS": 3000,
-      "SGTO. BENITEZ ARNALDO ANDRES": 3000,
-      "SGTO. MBOMBAJ VICTOR GERMAN": 3000,
-      "SGTO. CABALLERO LUCAS JAVIER": 3000,
-      "SGTO. FULCO FELIPE ALEJANDRO": 3000,
-      "SGTO. CANTERO MIGUEL ANGEL": 6000,
-      "SGTO. CANTERO DIEGO RAMON": 3000,
-      "SGTO. LOPEZ ORLANDO JAVIER": 3000,
-      "CABO 1 KUSCZAK ALAN MARTIN": 6000,
-      "CABO 1 BRITEZ LUCAS MATIAS": 1500,
-      "CABO 1 RODRIGUEZ DO SANTOS JUAN CARLOS": 3000,
-      "CABO 1 FERREYRA ESTEBAN DARIO D.": 3000,
-      "CABO 1 ROMERO ADRIAN EZEQUIEL": 3000,
-      "CABO MACHADO RAUL ALEJANDRO": 3000,
-      "CABO ADORNO MARCELO JAVIER": 3000,
-      "CABO LOPEZ ALEJANDRO ALBERTO": 6000,
-      "CABO MENDEZ DIEGO FABIAN": 3000,
-      "AGENTE SOSA NAHIARA PRISCILA": 3000,
-      "AGENTE MATTOZO EMANUEL": 3000,
-      "AGENTE ROTELA EMANUEL": 3000
-    };
-
-    // Devuelve todos los meses desde Diciembre 2026 cuyo vencimiento (día 10) ya pasó
     function obtenerMesesVencidosExigibles() {
       const hoy = new Date();
       const anioActual = hoy.getFullYear();
-      const mesActual = hoy.getMonth(); // 0 = Enero ... 11 = Diciembre
+      const mesActual = hoy.getMonth();
       const diaActual = hoy.getDate();
 
       const vencidos = [];
       let anio = 2026;
-      let mes = 11; // Arranca en Diciembre 2026
+      let mes = 11;
 
       while (anio < anioActual || (anio === anioActual && mes <= mesActual)) {
         const esMesEnCurso = (anio === anioActual && mes === mesActual);
-        // Si es un mes pasado O si ya pasó el día 10 del mes actual, es exigible
         if (!esMesEnCurso || diaActual > 10) {
           vencidos.push(`${MESES_NOMBRES[mes]} ${anio}`);
         }
         mes++;
-        if (mes > 11) {
-          mes = 0;
-          anio++;
-        }
+        if (mes > 11) { mes = 0; anio++; }
       }
       return vencidos;
     }
 
-    let pagosAprobadosPorPersona = {};
-    let mesesPagadosPorPersona = {};
-
-    function mostrarDeudoresYRestar() {
+    function mostrarDeudoresYRestar(cajaReal, pagosAprobadosPorPersona, mesesPagadosPorPersona) {
       const grid = document.getElementById("lista-deudores-grid");
       const mesesExigibles = obtenerMesesVencidosExigibles();
       let totalDeuda = 0;
       grid.innerHTML = "";
 
-      // Evalúa a TODOS los integrantes del Departamento automáticamente
       INTEGRANTES.forEach(nombre => {
         const deudaBase = DEUDA_HISTORICA_INICIAL[nombre] || 0;
         const abonadoTotal = pagosAprobadosPorPersona[nombre] || 0;
         const mesesPagados = mesesPagadosPorPersona[nombre] || new Set();
 
-        // 1. Calcula qué meses exigibles (post-día 10) NO fueron abonados
         const mesesAdeudadosNuevos = mesesExigibles.filter(m => !mesesPagados.has(m));
         const deudaPorMesesNuevos = mesesAdeudadosNuevos.length * VALOR_CUOTA;
-
-        // 2. Descuenta de la deuda histórica los pagos que no correspondan a meses futuros exigibles
         const pagosAplicablesAHistorico = Math.max(0, abonadoTotal - (mesesExigibles.filter(m => mesesPagados.has(m)).length * VALOR_CUOTA));
         const deudaHistoricaRestante = Math.max(0, deudaBase - pagosAplicablesAHistorico);
-
         const deudaTotalPersona = deudaHistoricaRestante + deudaPorMesesNuevos;
 
         if (deudaTotalPersona > 0) {
@@ -620,52 +622,128 @@
       document.getElementById("total-deuda-box").textContent = `-$${totalDeuda.toLocaleString('es-AR')}`;
 
       const saldoEl = document.getElementById("saldo-total");
-      const cajaActual = Number(saldoEl.dataset.caja || saldoEl.textContent.replace(/[^0-9-]/g, "")) || 0;
-      saldoEl.dataset.caja = cajaActual;
-      const saldoNeto = cajaActual - totalDeuda;
-      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaActual.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
+      const saldoNeto = cajaReal - totalDeuda;
+      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaReal.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
       saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
     }
+    async function cargarDatos() {
+      const tbody = document.getElementById("tabla-cuerpo");
+      const contPendientes = document.getElementById("lista-pendientes");
+      const galeriaPagos = document.getElementById("grid-galeria-pagos");
+      const galeriaGastos = document.getElementById("grid-galeria-gastos");
 
-    const cargarDatosOriginal = cargarDatos;
-    cargarDatos = async function() {
-      await cargarDatosOriginal();
       try {
         const res = await fetch(SCRIPT_URL);
         const datos = await res.json();
-        pagosAprobadosPorPersona = {};
-        mesesPagadosPorPersona = {};
-        let cajaReal = 0;
 
-        datos.forEach(item => {
+        let cajaReal = 0;
+        let hayPendientes = false;
+        let hayFotosPagos = false;
+        let hayFotosGastos = false;
+        const pagosAprobadosPorPersona = {};
+        const mesesPagadosPorPersona = {};
+
+        tbody.innerHTML = "";
+        contPendientes.innerHTML = "";
+        galeriaPagos.innerHTML = "";
+        galeriaGastos.innerHTML = "";
+
+        if (datos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
+        }
+
+        datos.slice().reverse().forEach(item => {
           const esIngreso = item.tipo === "Ingreso";
           const estado = item.estado || "Aprobado";
+          const tieneFoto = item.comprobante && item.comprobante.startsWith("http");
+          const textoPie = `${item.persona} • ${item.concepto} ($${item.monto.toLocaleString('es-AR')})`;
+
           if (estado === "Aprobado") {
             cajaReal += esIngreso ? item.monto : -item.monto;
+
             if (esIngreso) {
               pagosAprobadosPorPersona[item.persona] = (pagosAprobadosPorPersona[item.persona] || 0) + item.monto;
-
-              // Registra exactamente qué meses pagó esta persona (ej: "Diciembre 2026")
-              if (!mesesPagadosPorPersona[item.persona]) {
-                mesesPagadosPorPersona[item.persona] = new Set();
-              }
+              if (!mesesPagadosPorPersona[item.persona]) mesesPagadosPorPersona[item.persona] = new Set();
               const conceptoLimpio = item.concepto.replace(/^Cuota:\s*/i, "");
               conceptoLimpio.split(",").forEach(m => {
                 const mesTrim = m.trim();
                 if (mesTrim) mesesPagadosPorPersona[item.persona].add(mesTrim);
               });
             }
+
+            if (tieneFoto) {
+              const tarjetaHtml = `
+                <div class="foto-card" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')">
+                  <img src="${item.comprobante}" alt="Comprobante" loading="lazy">
+                  <div class="foto-info">
+                    <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.persona}</div>
+                    <div style="font-size:11px;color:#475569;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${item.concepto}</div>
+                    <div style="font-size:12px;font-weight:900;color:${esIngreso ? '#059669' : '#dc2626'};margin-top:5px;">
+                      $${item.monto.toLocaleString('es-AR')} • <span style="font-weight:600;color:#64748b;">${item.fecha.split(' ')[0]}</span>
+                    </div>
+                  </div>
+                </div>`;
+
+              if (esIngreso) { galeriaPagos.innerHTML += tarjetaHtml; hayFotosPagos = true; }
+              else { galeriaGastos.innerHTML += tarjetaHtml; hayFotosGastos = true; }
+            }
+          }
+
+          let badgeEstado = "";
+          if (estado === "Pendiente") badgeEstado = `<span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">⏳ Pendiente</span>`;
+          else if (estado === "Rechazado") badgeEstado = `<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">❌ Rechazado</span>`;
+
+          const iconoFotoTabla = (tieneFoto && estado === "Aprobado")
+            ? ` <button type="button" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')" style="background:#e0f2fe;color:#0369a1;border:none;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;">🧾 Ver</button>`
+            : "";
+
+          tbody.innerHTML += `
+            <tr style="${estado === 'Rechazado' ? 'opacity:0.5;text-decoration:line-through;' : ''}">
+              <td style="color:#64748b;font-size:12px;">${item.fecha}</td>
+              <td style="font-weight:700;">${item.persona}</td>
+              <td style="color:#475569;">${item.concepto}${badgeEstado}${iconoFotoTabla}</td>
+              <td style="text-align:right;font-weight:800;color:${estado !== 'Aprobado' ? '#94a3b8' : (esIngreso ? '#059669' : '#dc2626')};">
+                ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
+              </td>
+            </tr>`;
+
+          if (estado === "Pendiente" && esIngreso) {
+            hayPendientes = true;
+            const previewAdmin = tieneFoto
+              ? `<img src="${item.comprobante}" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')" style="width:65px;height:65px;object-fit:cover;border-radius:8px;border:2px solid #cbd5e1;cursor:pointer;" title="Tocar para ampliar comprobante">`
+              : `<div style="width:65px;height:65px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;text-align:center;padding:4px;">Sin foto adjunta</div>`;
+
+            contPendientes.innerHTML += `
+              <div style="border:2px solid #fde68a;background:#fffbeb;border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  ${previewAdmin}
+                  <div>
+                    <div style="font-weight:800;color:#0f172a;font-size:14px;">${item.persona}</div>
+                    <div style="font-size:13px;color:#475569;">${item.concepto} • <span style="font-size:11px;color:#64748b;">(${item.fecha})</span></div>
+                    <div style="font-weight:900;color:#059669;font-size:16px;margin-top:3px;">+$${item.monto.toLocaleString('es-AR')}</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" onclick="gestionarPago(${item.fila}, 'Aprobado')" style="background:#059669;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Aprobar</button>
+                  <button type="button" onclick="gestionarPago(${item.fila}, 'Rechazado')" style="background:#dc2626;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Rechazar</button>
+                </div>
+              </div>`;
           }
         });
 
-        const saldoEl = document.getElementById("saldo-total");
-        saldoEl.dataset.caja = cajaReal;
-        mostrarDeudoresYRestar();
-      } catch (e) {}
-    };
+        if (!hayPendientes) contPendientes.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ No hay pagos pendientes de aprobación.</p>';
+        if (!hayFotosPagos) galeriaPagos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de pago con foto cargados.</p>';
+        if (!hayFotosGastos) galeriaGastos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de gastos cargados.</p>';
+
+        mostrarDeudoresYRestar(cajaReal, pagosAprobadosPorPersona, mesesPagadosPorPersona);
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Error al conectar con Google Sheets.</td></tr>';
+      }
+    }
 
     cambiarAnio();
     cargarDatos();
   </script>
 </body>
 </html>
+
