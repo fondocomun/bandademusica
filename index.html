@@ -471,8 +471,8 @@
         const resultado = await res.json();
         if (resultado.status === "ok") {
           const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Comprobante cargado en la web)_`;
-                   const urlWA1 = "https://wa.me" + TEL_ADMIN_1.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
-          const urlWA2 = "https://wa.me" + TEL_ADMIN_2.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
+                   const urlWA1 = "https://wa.me/" + TEL_ADMIN_1.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
+          const urlWA2 = "https://wa.me/" + TEL_ADMIN_2.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
 
 
           document.getElementById("link-wa-1").href = urlWA1;
