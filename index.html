@@ -633,7 +633,8 @@
       return vencidos;
     }
 
-    function mostrarVista(vistaId)(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona) {
+    function mostrarDeudoresYRestar(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona) {
+
       const grid = document.getElementById("lista-deudores-grid");
       const mesesExigibles = obtenerMesesVencidosExigibles();
       let totalDeuda = 0;
