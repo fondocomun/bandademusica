@@ -92,15 +92,17 @@
       </div>
     </section>
 
-    <nav class="tabs">
+       <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
       <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
-      <button onclick="mostrarVista('vista-deudores')" id="tab-deudores" class="tab-btn" style="background:rgba(220,38,38,0.25);border-color:#f87171;">🚨 Deudores</button>
+      <button onclick="mostrarVista('vista-balance')" id="tab-balance" class="tab-btn">⚖️ Balance Detallado</button>
+      <button onclick="mostrarVista('vista-deudores')" id="tab-deudores" class="tab-btn" style="background:rgba(220,38,38,0.25);border-color:#f87171;">⏳ Pendientes de Pago</button>
       <button onclick="mostrarVista('vista-galeria-pagos')" id="tab-galeria-pagos" class="tab-btn">🧾 Comprobantes Pagos</button>
       <button onclick="mostrarVista('vista-galeria-gastos')" id="tab-galeria-gastos" class="tab-btn">🛍️ Comprobantes Gastos</button>
       <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado</button>
       <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Administración</button>
     </nav>
+
     <section id="vista-pagar" class="card">
       <h2>Paso 2: Informar Pago de Cuota</h2>
       <p class="card-desc">Selecciona tu jerarquía y nombre, marca los meses que abonaste y adjunta la captura del comprobante.</p>
@@ -168,19 +170,67 @@
       </div>
     </section>
 
+       <section id="vista-balance" class="card oculto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2>⚖️ Balance Detallado (Sumas y Restas)</h2>
+          <p class="card-desc" style="margin-bottom:0;">Desglose matemático de todos los ingresos aprobados, egresos y cuotas pendientes</p>
+        </div>
+        <button onclick="cargarDatos()" class="btn-dorado">↻ Actualizar</button>
+      </div>
+
+      <div style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:18px;margin-bottom:22px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;text-align:center;">
+          <div style="background:#ecfdf5;border:1px solid #6ee7b7;padding:12px;border-radius:12px;">
+            <span style="font-size:11px;text-transform:uppercase;color:#065f46;font-weight:800;display:block;">(+) Total Ingresos</span>
+            <strong id="bal-ingresos" style="font-size:20px;color:#059669;">+$0</strong>
+          </div>
+          <div style="background:#fef2f2;border:1px solid #fca5a5;padding:12px;border-radius:12px;">
+            <span style="font-size:11px;text-transform:uppercase;color:#991b1b;font-weight:800;display:block;">(-) Total Egresos</span>
+            <strong id="bal-egresos" style="font-size:20px;color:#dc2626;">-$0</strong>
+          </div>
+          <div style="background:#eff6ff;border:1px solid #93c5fd;padding:12px;border-radius:12px;">
+            <span style="font-size:11px;text-transform:uppercase;color:#1e3a8a;font-weight:800;display:block;">(=) Dinero en Caja</span>
+            <strong id="bal-caja" style="font-size:20px;color:#1d4ed8;">$0</strong>
+          </div>
+          <div style="background:#fffbeb;border:1px solid #fcd34d;padding:12px;border-radius:12px;">
+            <span style="font-size:11px;text-transform:uppercase;color:#92400e;font-weight:800;display:block;">(-) Pendientes de Pago</span>
+            <strong id="bal-pendientes" style="font-size:20px;color:#b45309;">-$0</strong>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding-top:12px;border-top:2px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:13px;font-weight:700;color:#334155;">Cálculo Final: <span id="bal-formula-texto" style="font-family:monospace;color:#0f172a;">$0 - $0 - $0</span></span>
+          <span style="font-size:16px;font-weight:900;color:#0f172a;">Saldo Neto: <strong id="bal-neto" style="font-size:20px;color:#059669;">$0</strong></span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
+        <div style="border:2px solid #a7f3d0;background:#f0fdf4;border-radius:14px;padding:15px;">
+          <h3 style="font-size:15px;color:#065f46;margin-bottom:10px;border-bottom:1px solid #a7f3d0;padding-bottom:6px;">➕ Listado de Ingresos (Sumas)</h3>
+          <div id="lista-balance-ingresos" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
+        </div>
+
+        <div style="border:2px solid #fecaca;background:#fef2f2;border-radius:14px;padding:15px;">
+          <h3 style="font-size:15px;color:#991b1b;margin-bottom:10px;border-bottom:1px solid #fecaca;padding-bottom:6px;">➖ Listado de Egresos (Restas)</h3>
+          <div id="lista-balance-egresos" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="vista-deudores" class="card oculto" style="border: 2px solid #fca5a5; background: #fef2f2;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px;">
         <div>
-          <h2 style="color:#991b1b;">🚨 Personal que Adeuda Cuota Fondo Común</h2>
+          <h2 style="color:#991b1b;">⏳ Personal con Cuotas Pendientes de Pago</h2>
           <p class="card-desc" style="color:#b91c1c;margin-bottom:0;">Alias: <strong>esteban.motor</strong> (Se descuenta automáticamente al aprobarse el pago)</p>
         </div>
         <div style="background:#dc2626;color:white;padding:10px 16px;border-radius:12px;text-align:right;">
-          <span style="font-size:10px;text-transform:uppercase;display:block;opacity:0.9;">Total Adeudado</span>
+          <span style="font-size:10px;text-transform:uppercase;display:block;opacity:0.9;">Total Pendiente</span>
           <strong id="total-deuda-box" style="font-size:20px;">-$0</strong>
         </div>
       </div>
       <div id="lista-deudores-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;"></div>
     </section>
+
 
     <section id="vista-galeria-pagos" class="card oculto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
@@ -394,18 +444,19 @@
       document.getElementById("lista-meses-texto").textContent = seleccionados.length > 0 ? seleccionados.join(", ") : "Ningún mes seleccionado";
       document.getElementById("total-pagar").textContent = `$${total.toLocaleString('es-AR')}`;
     }
-    function mostrarVista(vistaId) {
-      ["vista-pagar","vista-movimientos","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
+        function mostrarVista(vistaId) {
+      ["vista-pagar","vista-movimientos","vista-balance","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add("oculto");
       });
-      ["tab-pagar","tab-movimientos","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
+      ["tab-pagar","tab-movimientos","tab-balance","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
         const tab = document.getElementById(id);
         if (tab) tab.classList.remove("activo");
       });
       document.getElementById(vistaId).classList.remove("oculto");
       document.getElementById(vistaId.replace("vista-","tab-")).classList.add("activo");
     }
+
 
     function copiarAlias() {
       navigator.clipboard.writeText("esteban.motor");
@@ -582,7 +633,7 @@
       return vencidos;
     }
 
-    function mostrarDeudoresYRestar(cajaReal, pagosAprobadosPorPersona, mesesPagadosPorPersona) {
+    function mostrarVista(vistaId)(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona) {
       const grid = document.getElementById("lista-deudores-grid");
       const mesesExigibles = obtenerMesesVencidosExigibles();
       let totalDeuda = 0;
@@ -602,7 +653,7 @@
         if (deudaTotalPersona > 0) {
           totalDeuda += deudaTotalPersona;
           const detalleMeses = mesesAdeudadosNuevos.length > 0
-            ? `<div style="font-size:10px;color:#991b1b;margin-top:3px;">Vencido impago: ${mesesAdeudadosNuevos.join(", ")}</div>`
+            ? `<div style="font-size:10px;color:#991b1b;margin-top:3px;">Cuota vencida pendiente: ${mesesAdeudadosNuevos.join(", ")}</div>`
             : "";
 
           grid.innerHTML += `
@@ -624,20 +675,35 @@
 
       const saldoEl = document.getElementById("saldo-total");
       const saldoNeto = cajaReal - totalDeuda;
-      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaReal.toLocaleString('es-AR')} | Deuda: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
+      saldoEl.innerHTML = `$${saldoNeto.toLocaleString('es-AR')}<span style="display:block;font-size:11px;font-weight:600;color:#94a3b8;">Caja: $${cajaReal.toLocaleString('es-AR')} | Pendiente: -$${totalDeuda.toLocaleString('es-AR')}</span>`;
       saldoEl.style.color = saldoNeto >= 0 ? '#34d399' : '#f87171';
+
+      document.getElementById("bal-ingresos").textContent = `+$${totalIngresos.toLocaleString('es-AR')}`;
+      document.getElementById("bal-egresos").textContent = `-$${totalEgresos.toLocaleString('es-AR')}`;
+      document.getElementById("bal-caja").textContent = `$${cajaReal.toLocaleString('es-AR')}`;
+      document.getElementById("bal-pendientes").textContent = `-$${totalDeuda.toLocaleString('es-AR')}`;
+      document.getElementById("bal-formula-texto").textContent = `$${totalIngresos.toLocaleString('es-AR')} - $${totalEgresos.toLocaleString('es-AR')} - $${totalDeuda.toLocaleString('es-AR')}`;
+      
+      const balNetoEl = document.getElementById("bal-neto");
+      balNetoEl.textContent = `$${saldoNeto.toLocaleString('es-AR')}`;
+      balNetoEl.style.color = saldoNeto >= 0 ? '#059669' : '#dc2626';
     }
+
     async function cargarDatos() {
       const tbody = document.getElementById("tabla-cuerpo");
       const contPendientes = document.getElementById("lista-pendientes");
       const galeriaPagos = document.getElementById("grid-galeria-pagos");
       const galeriaGastos = document.getElementById("grid-galeria-gastos");
+      const listaBalIngresos = document.getElementById("lista-balance-ingresos");
+      const listaBalEgresos = document.getElementById("lista-balance-egresos");
 
       try {
         const res = await fetch(SCRIPT_URL);
         const datos = await res.json();
 
         let cajaReal = 0;
+        let totalIngresos = 0;
+        let totalEgresos = 0;
         let hayPendientes = false;
         let hayFotosPagos = false;
         let hayFotosGastos = false;
@@ -648,6 +714,8 @@
         contPendientes.innerHTML = "";
         galeriaPagos.innerHTML = "";
         galeriaGastos.innerHTML = "";
+        listaBalIngresos.innerHTML = "";
+        listaBalEgresos.innerHTML = "";
 
         if (datos.length === 0) {
           tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
@@ -658,11 +726,20 @@
           const estado = item.estado || "Aprobado";
           const tieneFoto = item.comprobante && item.comprobante.startsWith("http");
           const textoPie = `${item.persona} • ${item.concepto} ($${item.monto.toLocaleString('es-AR')})`;
-
           if (estado === "Aprobado") {
-            cajaReal += esIngreso ? item.monto : -item.monto;
-
             if (esIngreso) {
+              totalIngresos += item.monto;
+              cajaReal += item.monto;
+
+              listaBalIngresos.innerHTML += `
+                <div style="background:white;border:1px solid #d1fae5;border-left:4px solid #059669;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:800;color:#0f172a;">${item.persona}</div>
+                    <div style="font-size:11px;color:#475569;">${item.concepto} <span style="color:#94a3b8;">(${item.fecha.split(' ')[0]})</span></div>
+                  </div>
+                  <span style="font-size:13px;font-weight:900;color:#059669;white-space:nowrap;">+$${item.monto.toLocaleString('es-AR')}</span>
+                </div>`;
+
               pagosAprobadosPorPersona[item.persona] = (pagosAprobadosPorPersona[item.persona] || 0) + item.monto;
               if (!mesesPagadosPorPersona[item.persona]) mesesPagadosPorPersona[item.persona] = new Set();
               const conceptoLimpio = item.concepto.replace(/^Cuota:\s*/i, "");
@@ -670,6 +747,18 @@
                 const mesTrim = m.trim();
                 if (mesTrim) mesesPagadosPorPersona[item.persona].add(mesTrim);
               });
+            } else {
+              totalEgresos += item.monto;
+              cajaReal -= item.monto;
+
+              listaBalEgresos.innerHTML += `
+                <div style="background:white;border:1px solid #fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:800;color:#0f172a;">${item.concepto}</div>
+                    <div style="font-size:11px;color:#475569;">Resp: ${item.persona} <span style="color:#94a3b8;">(${item.fecha.split(' ')[0]})</span></div>
+                  </div>
+                  <span style="font-size:13px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${item.monto.toLocaleString('es-AR')}</span>
+                </div>`;
             }
 
             if (tieneFoto) {
@@ -732,15 +821,18 @@
           }
         });
 
+        if (totalIngresos === 0) listaBalIngresos.innerHTML = '<p style="color:#64748b;font-size:12px;">Sin ingresos aprobados.</p>';
+        if (totalEgresos === 0) listaBalEgresos.innerHTML = '<p style="color:#64748b;font-size:12px;">Sin egresos registrados.</p>';
         if (!hayPendientes) contPendientes.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ No hay pagos pendientes de aprobación.</p>';
         if (!hayFotosPagos) galeriaPagos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de pago con foto cargados.</p>';
         if (!hayFotosGastos) galeriaGastos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de gastos cargados.</p>';
 
-        mostrarDeudoresYRestar(cajaReal, pagosAprobadosPorPersona, mesesPagadosPorPersona);
+        mostrarDeudoresYRestar(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona);
       } catch (error) {
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Error al conectar con Google Sheets.</td></tr>';
       }
     }
+
 
     cambiarAnio();
     cargarDatos();
