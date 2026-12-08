@@ -726,6 +726,7 @@
           const estado = item.estado || "Aprobado";
           const tieneFoto = item.comprobante && item.comprobante.startsWith("http");
           const textoPie = `${item.persona} • ${item.concepto} ($${item.monto.toLocaleString('es-AR')})`;
+
           if (estado === "Aprobado") {
             if (esIngreso) {
               totalIngresos += item.monto;
