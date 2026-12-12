@@ -32,7 +32,7 @@
     .card-desc { font-size: 13px; color: var(--gris-suave); margin-bottom: 20px; }
     .campo-grupo { margin-bottom: 20px; }
     .campo-grupo label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; color: #334155; margin-bottom: 8px; }
-    input[type="text"], input[type="number"], input[type="password"] { width: 100%; padding: 12px 15px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 14px; }
+    input[type="text"], input[type="number"], input[type="password"], select { width: 100%; padding: 12px 15px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: white; }
     .grid-meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
     .mes-item { display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
     .mes-item input { width: 18px; height: 18px; accent-color: var(--azul-brillante); }
@@ -40,6 +40,7 @@
     .total-grande { font-size: 28px; font-weight: 900; color: var(--azul-oscuro); }
     .btn-verde { width: 100%; background: #059669; color: white; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .btn-rojo { width: 100%; background: #dc2626; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-azul { width: 100%; background: #1d4ed8; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .wa-panel { margin-top: 20px; background: #ecfdf5; border: 2px solid #6ee7b7; border-radius: 16px; padding: 20px; }
     .wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     .wa-btn { display: block; text-align: center; background: #16a34a; color: white; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px; }
@@ -56,6 +57,10 @@
     .foto-info { padding: 10px 12px; }
     .modal-visor { position: fixed; inset: 0; background: rgba(15,23,42,0.92); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: pointer; }
     .modal-visor img { max-width: 100%; max-height: 82vh; border-radius: 12px; border: 3px solid var(--dorado); box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+    .barra-fondo { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .barra-relleno { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .preview-mini-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .preview-mini-grid img { width: 75px; height: 75px; object-fit: cover; border-radius: 10px; border: 2px solid #93c5fd; }
     footer { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 30px; line-height: 1.6; }
     @media (max-width: 600px) { .wa-grid { grid-template-columns: 1fr; } .saldo-box { width: 100%; text-align: center; } }
   </style>
@@ -92,8 +97,9 @@
       </div>
     </section>
 
-       <nav class="tabs">
+    <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
+      <button onclick="mostrarVista('vista-reembolso')" id="tab-reembolso" class="tab-btn" style="background:rgba(37,99,235,0.35);border-color:#60a5fa;">🧾 Solicitar Reembolso</button>
       <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
       <button onclick="mostrarVista('vista-balance')" id="tab-balance" class="tab-btn">⚖️ Balance Detallado</button>
       <button onclick="mostrarVista('vista-deudores')" id="tab-deudores" class="tab-btn" style="background:rgba(220,38,38,0.25);border-color:#f87171;">⏳ Pendientes de Pago</button>
@@ -102,14 +108,13 @@
       <button onclick="mostrarVista('vista-comunicado')" id="tab-comunicado" class="tab-btn">📜 Comunicado</button>
       <button onclick="mostrarVista('vista-admin')" id="tab-admin" class="tab-btn" style="margin-left:auto;">🔒 Administración</button>
     </nav>
-
-    <section id="vista-pagar" class="card">
+        <section id="vista-pagar" class="card">
       <h2>Paso 2: Informar Pago de Cuota</h2>
       <p class="card-desc">Selecciona tu jerarquía y nombre, marca los meses que abonaste y adjunta la captura del comprobante.</p>
       <form id="form-pago">
         <div class="campo-grupo">
           <label>Jerarquía, Nombre y Apellido</label>
-          <select id="pago-persona" required style="width:100%;padding:12px 15px;border:2px solid #cbd5e1;border-radius:12px;font-size:14px;background:white;">
+          <select id="pago-persona" required>
             <option value="">-- Selecciona tu Jerarquía y Nombre --</option>
           </select>
         </div>
@@ -117,7 +122,7 @@
         <div class="campo-grupo">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <label style="margin-bottom:0;">Marca los meses a pagar ($1.500 c/u)</label>
-            <select id="selector-anio" onchange="cambiarAnio()" style="padding:6px 12px;border:2px solid #1d4ed8;border-radius:8px;font-weight:800;color:#0f172a;background:#eff6ff;cursor:pointer;">
+            <select id="selector-anio" onchange="cambiarAnio()" style="width:auto;padding:6px 12px;border:2px solid #1d4ed8;border-radius:8px;font-weight:800;color:#0f172a;background:#eff6ff;cursor:pointer;">
               <option value="2026">Año 2026 (Inicio)</option>
               <option value="2027">Año 2027</option>
               <option value="2028">Año 2028</option>
@@ -154,6 +159,52 @@
       </div>
       <p id="mensaje-pago" class="oculto" style="margin-top:15px;font-weight:700;font-size:14px;"></p>
     </section>
+
+    <section id="vista-reembolso" class="card oculto">
+      <h2>🧾 Solicitar Reembolso de Compra</h2>
+      <p class="card-desc">Adjunta al menos <strong>2 fotos</strong> (ticket/factura + foto del artículo comprado) para someterlo a votación del personal al día y aprobación.</p>
+
+      <form id="form-reembolso" style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:16px;padding:18px;margin-bottom:25px;">
+        <div class="campo-grupo">
+          <label>Solicitante (Jerarquía y Nombre)</label>
+          <select id="reem-persona" required>
+            <option value="">-- Selecciona tu Jerarquía y Nombre --</option>
+          </select>
+        </div>
+
+        <div class="campo-grupo">
+          <label>Detalle de lo comprado / Motivo</label>
+          <input type="text" id="reem-concepto" placeholder="Ej: Compra de cuerdas, aceite de pistón, artículos de limpieza..." required>
+        </div>
+
+        <div class="campo-grupo">
+          <label>Monto Total a Reembolsar ($)</label>
+          <input type="number" id="reem-monto" placeholder="Ej: 15000" min="1" step="any" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label>Fotos del Ticket / Factura y del Producto (Mínimo 2 fotos)</label>
+          <input type="file" id="reem-fotos" accept="image/*" multiple onchange="previsualizarFotosReembolso()" style="width:100%;padding:12px;border:2px dashed #1d4ed8;border-radius:12px;background:#eff6ff;cursor:pointer;">
+          <div id="reem-contador-fotos" style="font-size:12px;font-weight:700;color:#475569;margin-top:6px;">0 fotos seleccionadas (se requieren 2 o más)</div>
+          <div id="reem-preview-grid" class="preview-mini-grid"></div>
+        </div>
+
+        <button type="submit" id="btn-enviar-reembolso" class="btn-azul">📤 Enviar Solicitud a Votación</button>
+        <p id="mensaje-reembolso" class="oculto" style="margin-top:12px;font-weight:700;font-size:14px;"></p>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h3 style="font-size:17px;color:#0f172a;">🗳️ Votaciones Activas (Solo Personal al Día)</h3>
+          <p style="font-size:12px;color:#64748b;">Voto secreto para el público (solo el administrador visualiza quién votó).</p>
+        </div>
+        <button onclick="cargarDatos()" class="btn-dorado">↻ Actualizar</button>
+      </div>
+
+      <div id="lista-votaciones-reembolso" style="display:flex;flex-direction:column;gap:18px;">
+        <p style="color:#64748b;font-size:13px;">Cargando solicitudes en votación...</p>
+      </div>
+    </section>
     <section id="vista-movimientos" class="card oculto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
         <div>
@@ -170,7 +221,7 @@
       </div>
     </section>
 
-       <section id="vista-balance" class="card oculto">
+    <section id="vista-balance" class="card oculto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
         <div>
           <h2>⚖️ Balance Detallado (Sumas y Restas)</h2>
@@ -231,7 +282,6 @@
       <div id="lista-deudores-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;"></div>
     </section>
 
-
     <section id="vista-galeria-pagos" class="card oculto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
         <div>
@@ -277,20 +327,28 @@
     </section>
 
     <section id="vista-admin" class="card oculto">
-      <h2>⏳ Pagos Pendientes de Aprobación</h2>
-      <p class="card-desc">Verifica el comprobante adjunto o recibido por WhatsApp antes de acreditar el pago al Fondo Común.</p>
+      <h2>🔒 Panel de Administración</h2>
+      <p class="card-desc">Ingresa el PIN para aprobar pagos, revisar votaciones privadas de reembolsos o cargar gastos.</p>
       
       <div class="campo-grupo">
-        <input type="password" id="admin-pin-global" placeholder="Ingresa el PIN de Administrador para aprobar o cargar gastos">
+        <input type="password" id="admin-pin-global" oninput="renderizarAdminReembolsos()" placeholder="Ingresa el PIN de Administrador para habilitar acciones y ver votantes">
       </div>
 
+      <h3 style="font-size:16px;color:#1e3a8a;margin-bottom:8px;">🧾 Reembolsos Pendientes de Aprobación (Descuenta de Caja)</h3>
+      <div id="lista-admin-reembolsos" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px;">
+        <p style="color:#64748b;font-size:13px;">Cargando reembolsos pendientes...</p>
+      </div>
+
+      <hr style="border:none;border-top:2px solid #e2e8f0;margin:25px 0;">
+
+      <h3 style="font-size:16px;color:#0f172a;margin-bottom:8px;">⏳ Pagos de Cuotas Pendientes de Aprobación</h3>
       <div id="lista-pendientes" style="display:flex;flex-direction:column;gap:10px;margin-bottom:30px;">
         <p style="color:#64748b;font-size:13px;">Cargando pagos pendientes...</p>
       </div>
 
       <hr style="border:none;border-top:2px solid #e2e8f0;margin:25px 0;">
 
-      <h2>Registrar Egreso / Compra Aprobada</h2>
+      <h2>Registrar Egreso / Compra Directa</h2>
       <p class="card-desc">Uso exclusivo para los administradores del fondo.</p>
       <form id="form-gasto" style="display:flex;flex-direction:column;gap:15px;">
         <input type="text" id="gasto-persona" placeholder="Responsable de la compra" required>
@@ -316,11 +374,13 @@
     <div id="modal-visor-texto" style="color:white;margin-top:12px;font-size:13px;font-weight:700;text-align:center;"></div>
     <div style="color:#94a3b8;font-size:11px;margin-top:4px;">Toca en cualquier parte para cerrar</div>
   </div>
+
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_tf2x33P8nup88RHw4IuVaEP_JrTBZsJPRXTLqTuAEjiKSRfU-x3CYaAbLfJbZA01Ug/exec";
+    const SCRIPT_URL = "https://" + ["script", "google", "com"].join(".") + "/macros/s/AKfycbw_tf2x33P8nup88RHw4IuVaEP_JrTBZsJPRXTLqTuAEjiKSRfU-x3CYaAbLfJbZA01Ug/exec";
     const TEL_ADMIN_1 = "+5493764130652";
     const TEL_ADMIN_2 = "+5493765131387";
     const VALOR_CUOTA = 1500;
+    const PIN_ADMIN_LOCAL = "bandademusica2026";
 
     const INTEGRANTES = [
       "SUBCRIO. AGUILAR HORACIO JAVIER",
@@ -365,9 +425,10 @@
       "CABO MENDEZ DIEGO FABIAN",
       "AGENTE SOSA NAHIARA PRISCILA",
       "AGENTE MATTOZO EMANUEL",
-      "AGENTE ROTELA EMANUEL",
+      "AGENTE ROTELA EMANUEL"
     ];
-       const DEUDA_HISTORICA_INICIAL = {
+
+    const DEUDA_HISTORICA_INICIAL = {
       "SUBOF. MY. SANTANA MIRTA MABEL": 1500,
       "SUBOF. PPAL. CASCO ELIAS EDUARDO": 0,
       "SUBOF. PPAL. HAMMER EMILIO CESAR": 12500,
@@ -402,13 +463,20 @@
       "AGENTE ROTELA EMANUEL": 1500
     };
 
+    let personalAlDiaGlobal = [];
+    let reembolsosGlobal = [];
+    let votosGlobal = [];
 
     const selectPersona = document.getElementById("pago-persona");
+    const selectReemPersona = document.getElementById("reem-persona");
     INTEGRANTES.forEach(nombre => {
-      const opt = document.createElement("option");
-      opt.value = nombre;
-      opt.textContent = nombre;
-      selectPersona.appendChild(opt);
+      const opt1 = document.createElement("option");
+      opt1.value = nombre; opt1.textContent = nombre;
+      selectPersona.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = nombre; opt2.textContent = nombre;
+      selectReemPersona.appendChild(opt2);
     });
 
     const MESES_NOMBRES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -445,19 +513,19 @@
       document.getElementById("lista-meses-texto").textContent = seleccionados.length > 0 ? seleccionados.join(", ") : "Ningún mes seleccionado";
       document.getElementById("total-pagar").textContent = `$${total.toLocaleString('es-AR')}`;
     }
-        function mostrarVista(vistaId) {
-      ["vista-pagar","vista-movimientos","vista-balance","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
+
+    function mostrarVista(vistaId) {
+      ["vista-pagar","vista-reembolso","vista-movimientos","vista-balance","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add("oculto");
       });
-      ["tab-pagar","tab-movimientos","tab-balance","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
+      ["tab-pagar","tab-reembolso","tab-movimientos","tab-balance","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
         const tab = document.getElementById(id);
         if (tab) tab.classList.remove("activo");
       });
       document.getElementById(vistaId).classList.remove("oculto");
       document.getElementById(vistaId.replace("vista-","tab-")).classList.add("activo");
     }
-
 
     function copiarAlias() {
       navigator.clipboard.writeText("esteban.motor");
@@ -472,11 +540,9 @@
       document.getElementById("modal-visor").classList.remove("oculto");
     }
 
-    function comprimirImagen(inputEl) {
+    function comprimirArchivoUnico(archivo) {
       return new Promise((resolve) => {
-        const archivo = inputEl && inputEl.files ? inputEl.files[0] : null;
         if (!archivo) return resolve({ imagenBase64: "", imagenTipo: "" });
-
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
@@ -496,6 +562,81 @@
       });
     }
 
+    function comprimirImagen(inputEl) {
+      const archivo = inputEl && inputEl.files ? inputEl.files[0] : null;
+      return comprimirArchivoUnico(archivo);
+    }
+
+    function previsualizarFotosReembolso() {
+      const input = document.getElementById("reem-fotos");
+      const contador = document.getElementById("reem-contador-fotos");
+      const grid = document.getElementById("reem-preview-grid");
+      const archivos = Array.from(input.files || []);
+      grid.innerHTML = "";
+      contador.textContent = `${archivos.length} foto(s) seleccionada(s) ${archivos.length >= 2 ? "✅ Listo" : "⚠️ (se requieren 2 o más)"}`;
+      contador.style.color = archivos.length >= 2 ? "#059669" : "#dc2626";
+      archivos.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement("img");
+          img.src = e.target.result;
+          grid.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("form-reembolso").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inputFotos = document.getElementById("reem-fotos");
+      const archivos = Array.from(inputFotos.files || []);
+      const msg = document.getElementById("mensaje-reembolso");
+
+      if (archivos.length < 2) {
+        msg.textContent = "⚠️ Debes adjuntar al menos 2 fotos (ticket/factura y foto de lo comprado).";
+        msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
+      }
+
+      const btn = document.getElementById("btn-enviar-reembolso");
+      btn.disabled = true; btn.textContent = `Subiendo ${archivos.length} fotos y creando votación...`;
+      msg.classList.add("oculto");
+
+      try {
+        const fotosComprimidas = [];
+        for (let i = 0; i < archivos.length; i++) {
+          const f = await comprimirArchivoUnico(archivos[i]);
+          if (f.imagenBase64) fotosComprimidas.push(f);
+        }
+
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            accion: "solicitar_reembolso",
+            solicitante: document.getElementById("reem-persona").value.trim(),
+            concepto: document.getElementById("reem-concepto").value.trim(),
+            monto: document.getElementById("reem-monto").value,
+            fotos: fotosComprimidas
+          })
+        });
+        const resultado = await res.json();
+        if (resultado.status === "ok") {
+          document.getElementById("form-reembolso").reset();
+          document.getElementById("reem-preview-grid").innerHTML = "";
+          document.getElementById("reem-contador-fotos").textContent = "0 fotos seleccionadas (se requieren 2 o más)";
+          msg.textContent = "✅ Solicitud enviada. Ya está abierta la votación para el personal al día.";
+          msg.style.color = "#059669"; msg.classList.remove("oculto");
+          cargarDatos();
+        } else {
+          msg.textContent = resultado.message || "Error al enviar solicitud.";
+          msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+        }
+      } catch (err) {
+        msg.textContent = "Error de conexión con Google Sheets.";
+        msg.style.color = "#dc2626"; msg.classList.remove("oculto");
+      } finally {
+        btn.disabled = false; btn.textContent = "📤 Enviar Solicitud a Votación";
+      }
+    });
     document.getElementById("form-pago").addEventListener("submit", async (e) => {
       e.preventDefault();
       const seleccionados = Array.from(mesesSeleccionadosSet);
@@ -523,9 +664,9 @@
         const resultado = await res.json();
         if (resultado.status === "ok") {
           const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Comprobante cargado en la web)_`;
-                   const urlWA1 = "https://wa.me/" + TEL_ADMIN_1.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
-          const urlWA2 = "https://wa.me/" + TEL_ADMIN_2.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
-
+          const baseWA = "https://" + ["wa", "me"].join(".") + "/";
+          const urlWA1 = baseWA + TEL_ADMIN_1.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
+          const urlWA2 = baseWA + TEL_ADMIN_2.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
 
           document.getElementById("link-wa-1").href = urlWA1;
           document.getElementById("link-wa-2").href = urlWA2;
@@ -545,7 +686,8 @@
         btn.disabled = false; btn.textContent = "✅ Registrar Pago y Enviar WhatsApp";
       }
     });
-        document.getElementById("form-gasto").addEventListener("submit", async (e) => {
+
+    document.getElementById("form-gasto").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btn-guardar-gasto");
       const msg = document.getElementById("mensaje-gasto");
@@ -612,6 +754,191 @@
         alert("Error de conexión con Google Sheets.");
       }
     }
+    async function emitirVotoReembolso(idReembolso, opcion) {
+      const sel = document.getElementById(`select-votante-${idReembolso}`);
+      const votante = sel ? sel.value.trim() : "";
+      if (!votante) {
+        alert("⚠️ Selecciona primero tu jerarquía y nombre en la lista de personal al día.");
+        return;
+      }
+      if (!confirm(`¿Confirmas tu voto "${opcion}" como ${votante}?\n\n(Tu voto es único y no se puede cambiar)`)) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ accion: "votar_reembolso", idReembolso, votante, opcion })
+        });
+        const resultado = await res.json();
+        if (resultado.status === "ok") {
+          alert("✅ ¡Voto registrado correctamente!");
+          cargarDatos();
+        } else {
+          alert(resultado.message || "No se pudo registrar el voto.");
+        }
+      } catch (err) {
+        alert("Error de conexión con Google Sheets.");
+      }
+    }
+
+    async function gestionarReembolso(idReembolso, nuevoEstado) {
+      const pin = document.getElementById("admin-pin-global").value.trim();
+      if (!pin) {
+        alert("⚠️ Primero escribe el PIN de Administrador en el campo de arriba.");
+        document.getElementById("admin-pin-global").focus();
+        return;
+      }
+      const textoExtra = nuevoEstado === "Aprobado" ? "\n\nEsto descontará automáticamente el monto de la Caja." : "";
+      if (!confirm(`¿Confirmas marcar este reembolso como ${nuevoEstado.toUpperCase()}?${textoExtra}`)) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ accion: "gestionar_reembolso", idReembolso, nuevoEstado, pin })
+        });
+        const resultado = await res.json();
+        if (resultado.status === "ok") {
+          cargarDatos();
+        } else {
+          alert(resultado.message || "PIN incorrecto o error al procesar.");
+        }
+      } catch (err) {
+        alert("Error de conexión con Google Sheets.");
+      }
+    }
+
+    function renderizarVotacionesReembolso() {
+      const cont = document.getElementById("lista-votaciones-reembolso");
+      const pendientes = reembolsosGlobal.filter(r => r.estado === "Pendiente");
+      cont.innerHTML = "";
+
+      if (pendientes.length === 0) {
+        cont.innerHTML = '<p style="color:#64748b;font-size:13px;">No hay solicitudes de reembolso abiertas a votación en este momento.</p>';
+        return;
+      }
+
+      const totalPersonal = INTEGRANTES.length;
+      const totalAlDia = personalAlDiaGlobal.length;
+      const pctAlDia = totalPersonal > 0 ? Math.round((totalAlDia / totalPersonal) * 100) : 0;
+
+      pendientes.slice().reverse().forEach(rem => {
+        const votosEsta = votosGlobal.filter(v => v.idReembolso === rem.id);
+        const yaVotaronSet = new Set(votosEsta.map(v => v.votante));
+        const cantVotaron = votosEsta.length;
+        const pctVotaronSobreAlDia = totalAlDia > 0 ? Math.min(100, Math.round((cantVotaron / totalAlDia) * 100)) : 0;
+
+        const aFavor = votosEsta.filter(v => v.opcion === "A favor").length;
+        const enContra = votosEsta.filter(v => v.opcion === "En contra").length;
+
+        const habilitadosSinVotar = personalAlDiaGlobal.filter(nombre => !yaVotaronSet.has(nombre));
+        const opcionesSelect = habilitadosSinVotar.map(n => `<option value="${n}">${n}</option>`).join("");
+
+        const fotosHtml = (rem.fotos || []).map((url, idx) => `
+          <img src="${url}" onclick="abrirVisor('${url}', '${rem.solicitante} - Foto ${idx + 1}')" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:2px solid #cbd5e1;cursor:pointer;" title="Tocar para ampliar">
+        `).join("");
+
+        cont.innerHTML += `
+          <div style="border:2px solid #93c5fd;background:#ffffff;border-radius:16px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,0.06);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <span style="background:#dbeafe;color:#1e40af;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;">⏳ EN VOTACIÓN • ${rem.fecha}</span>
+                <h4 style="font-size:16px;color:#0f172a;margin-top:6px;">${rem.concepto}</h4>
+                <div style="font-size:12px;color:#475569;">Solicitante: <strong>${rem.solicitante}</strong></div>
+              </div>
+              <div style="text-align:right;background:#fef2f2;border:1px solid #fecaca;padding:8px 14px;border-radius:10px;">
+                <span style="font-size:10px;text-transform:uppercase;color:#991b1b;display:block;font-weight:800;">Monto Solicitado</span>
+                <strong style="font-size:20px;color:#dc2626;">$${rem.monto.toLocaleString('es-AR')}</strong>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">${fotosHtml}</div>
+
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#334155;">
+                  <span>1. Total del Personal (Padrón Completo)</span>
+                  <span>${totalPersonal} integrantes (100%)</span>
+                </div>
+                <div class="barra-fondo"><div class="barra-relleno" style="width:100%;background:#1e3a8a;"></div></div>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#065f46;">
+                  <span>2. Personal al Día Habilitado para Votar</span>
+                  <span>${totalAlDia} de ${totalPersonal} (${pctAlDia}%)</span>
+                </div>
+                <div class="barra-fondo"><div class="barra-relleno" style="width:${pctAlDia}%;background:#059669;"></div></div>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#b45309;">
+                  <span>3. Participación de Votos (Sobre Personal al Día)</span>
+                  <span>${cantVotaron} de ${totalAlDia} (${pctVotaronSobreAlDia}%) • 👍 ${aFavor} | 👎 ${enContra}</span>
+                </div>
+                <div class="barra-fondo"><div class="barra-relleno" style="width:${pctVotaronSobreAlDia}%;background:#f59e0b;"></div></div>
+              </div>
+            </div>
+
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px;">
+              <label style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:#1e3a8a;margin-bottom:8px;">Emitir Voto Único (Solo personal al día que aún no votó):</label>
+              ${habilitadosSinVotar.length > 0 ? `
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <select id="select-votante-${rem.id}" style="flex:1;min-width:220px;padding:10px;border-radius:10px;">
+                    <option value="">-- Selecciona tu Jerarquía y Nombre --</option>
+                    ${opcionesSelect}
+                  </select>
+                  <button type="button" onclick="emitirVotoReembolso('${rem.id}', 'A favor')" style="background:#059669;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;">👍 A Favor</button>
+                  <button type="button" onclick="emitirVotoReembolso('${rem.id}', 'En contra')" style="background:#dc2626;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;">👎 En Contra</button>
+                </div>` : `<p style="font-size:12px;color:#059669;font-weight:700;">✅ Todo el personal habilitado ya emitió su voto.</p>`}
+            </div>
+          </div>`;
+      });
+    }
+    function renderizarAdminReembolsos() {
+      const cont = document.getElementById("lista-admin-reembolsos");
+      const pinIngresado = document.getElementById("admin-pin-global").value.trim();
+      const esAdminValido = (pinIngresado === PIN_ADMIN_LOCAL);
+      const pendientes = reembolsosGlobal.filter(r => r.estado === "Pendiente");
+      cont.innerHTML = "";
+
+      if (pendientes.length === 0) {
+        cont.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ No hay solicitudes de reembolso pendientes.</p>';
+        return;
+      }
+
+      pendientes.slice().reverse().forEach(rem => {
+        const votosEsta = votosGlobal.filter(v => v.idReembolso === rem.id);
+        const aFavorList = votosEsta.filter(v => v.opcion === "A favor").map(v => v.votante);
+        const enContraList = votosEsta.filter(v => v.opcion === "En contra").map(v => v.votante);
+
+        const fotosHtml = (rem.fotos || []).map((url, idx) => `
+          <img src="${url}" onclick="abrirVisor('${url}', '${rem.solicitante} - Foto ${idx + 1}')" style="width:65px;height:65px;object-fit:cover;border-radius:8px;border:2px solid #cbd5e1;cursor:pointer;" title="Ampliar foto">
+        `).join("");
+
+        const detalleVotantesHtml = esAdminValido
+          ? `<div style="margin-top:10px;background:white;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font-size:12px;">
+               <div style="color:#065f46;font-weight:800;">👍 A Favor (${aFavorList.length}): <span style="font-weight:500;color:#334155;">${aFavorList.length > 0 ? aFavorList.join(", ") : "Ninguno"}</span></div>
+               <div style="color:#991b1b;font-weight:800;margin-top:4px;">👎 En Contra (${enContraList.length}): <span style="font-weight:500;color:#334155;">${enContraList.length > 0 ? enContraList.join(", ") : "Ninguno"}</span></div>
+             </div>`
+          : `<div style="margin-top:8px;font-size:11px;color:#b45309;font-weight:700;">🔒 Ingresa el PIN de Administrador arriba para ver el listado privado de quién votó.</div>`;
+
+        cont.innerHTML += `
+          <div style="border:2px solid #93c5fd;background:#eff6ff;border-radius:12px;padding:14px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <div style="font-weight:800;color:#0f172a;font-size:14px;">${rem.solicitante}</div>
+                <div style="font-size:13px;color:#334155;">${rem.concepto} • <span style="font-size:11px;color:#64748b;">(${rem.fecha})</span></div>
+                <div style="font-weight:900;color:#dc2626;font-size:16px;margin-top:3px;">Monto a descontar: -$${rem.monto.toLocaleString('es-AR')}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" onclick="gestionarReembolso('${rem.id}', 'Aprobado')" style="background:#059669;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✅ Aprobar y Restar Caja</button>
+                <button type="button" onclick="gestionarReembolso('${rem.id}', 'Rechazado')" style="background:#dc2626;color:white;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">❌ Rechazar</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">${fotosHtml}</div>
+            ${detalleVotantesHtml}
+          </div>`;
+      });
+    }
 
     function obtenerMesesVencidosExigibles() {
       const hoy = new Date();
@@ -635,11 +962,11 @@
     }
 
     function mostrarDeudoresYRestar(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona) {
-
       const grid = document.getElementById("lista-deudores-grid");
       const mesesExigibles = obtenerMesesVencidosExigibles();
       let totalDeuda = 0;
       grid.innerHTML = "";
+      personalAlDiaGlobal = [];
 
       INTEGRANTES.forEach(nombre => {
         const deudaBase = DEUDA_HISTORICA_INICIAL[nombre] || 0;
@@ -666,6 +993,8 @@
               </div>
               <span style="font-size:14px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${deudaTotalPersona.toLocaleString('es-AR')}</span>
             </div>`;
+        } else {
+          personalAlDiaGlobal.push(nombre);
         }
       });
 
@@ -690,7 +1019,6 @@
       balNetoEl.textContent = `$${saldoNeto.toLocaleString('es-AR')}`;
       balNetoEl.style.color = saldoNeto >= 0 ? '#059669' : '#dc2626';
     }
-
     async function cargarDatos() {
       const tbody = document.getElementById("tabla-cuerpo");
       const contPendientes = document.getElementById("lista-pendientes");
@@ -701,7 +1029,10 @@
 
       try {
         const res = await fetch(SCRIPT_URL);
-        const datos = await res.json();
+        const respuesta = await res.json();
+        const datos = Array.isArray(respuesta) ? respuesta : (respuesta.movimientos || []);
+        reembolsosGlobal = Array.isArray(respuesta) ? [] : (respuesta.reembolsos || []);
+        votosGlobal = Array.isArray(respuesta) ? [] : (respuesta.votos || []);
 
         let cajaReal = 0;
         let totalIngresos = 0;
@@ -763,7 +1094,6 @@
                   <span style="font-size:13px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${item.monto.toLocaleString('es-AR')}</span>
                 </div>`;
             }
-
             if (tieneFoto) {
               const tarjetaHtml = `
                 <div class="foto-card" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')">
@@ -799,7 +1129,6 @@
                 ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
               </td>
             </tr>`;
-
           if (estado === "Pendiente" && esIngreso) {
             hayPendientes = true;
             const previewAdmin = tieneFoto
@@ -831,11 +1160,12 @@
         if (!hayFotosGastos) galeriaGastos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de gastos cargados.</p>';
 
         mostrarDeudoresYRestar(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona);
+        renderizarVotacionesReembolso();
+        renderizarAdminReembolsos();
       } catch (error) {
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Error al conectar con Google Sheets.</td></tr>';
       }
     }
-
 
     cambiarAnio();
     cargarDatos();
