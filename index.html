@@ -17,9 +17,16 @@
     .subtitulo-dorado { color: var(--dorado); font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
     .header-card h1 { font-size: 28px; font-weight: 800; margin: 3px 0; }
     .info-cuota { font-size: 13px; color: #cbd5e1; }
-    .saldo-box { background: rgba(15,23,42,0.75); border: 1px solid rgba(251,191,36,0.35); padding: 15px 25px; border-radius: 16px; text-align: right; }
+        .saldos-header-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+    .saldo-box { background: rgba(15,23,42,0.75); border: 1px solid rgba(251,191,36,0.35); padding: 14px 20px; border-radius: 16px; text-align: right; }
+    .saldo-box.aire { border-color: rgba(56,189,248,0.5); background: rgba(12,74,110,0.65); }
     .saldo-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; display: block; }
-    .saldo-valor { font-size: 34px; font-weight: 900; color: #34d399; }
+    .saldo-valor { font-size: 28px; font-weight: 900; color: #34d399; }
+    .destino-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .destino-card { border: 2px solid #cbd5e1; border-radius: 14px; padding: 14px; cursor: pointer; background: #f8fafc; transition: all 0.15s; }
+    .destino-card.seleccionado { border-color: #1d4ed8; background: #eff6ff; box-shadow: 0 4px 12px rgba(29,78,216,0.15); }
+    .destino-card.seleccionado-aire { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 4px 12px rgba(2,132,199,0.2); }
+
     .banco-card { background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); color: white; border-radius: 18px; padding: 20px 25px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
     .alias-pill { background: rgba(15,23,42,0.6); border: 1px solid rgba(255,255,255,0.2); padding: 10px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px; }
     .alias-texto { font-family: monospace; font-size: 18px; font-weight: bold; color: var(--dorado); }
@@ -76,11 +83,18 @@
           <p class="info-cuota">Cuota mensual: <strong>$1.500</strong> • Vencimiento del 1 al 10</p>
         </div>
       </div>
-      <div class="saldo-box">
-        <span class="saldo-label">Monto Acumulado</span>
-        <div id="saldo-total" class="saldo-valor">$0</div>
+            <div class="saldos-header-wrap">
+        <div class="saldo-box">
+          <span class="saldo-label">Fondo Común (Cuotas)</span>
+          <div id="saldo-total" class="saldo-valor">$0</div>
+        </div>
+        <div class="saldo-box aire">
+          <span class="saldo-label" style="color:#bae6fd;">❄️ Caja Aire / Compras</span>
+          <div id="saldo-aire-header" class="saldo-valor" style="color:#38bdf8;">$0</div>
+        </div>
       </div>
     </header>
+
 
     <section class="banco-card">
       <div>
@@ -99,6 +113,7 @@
 
     <nav class="tabs">
       <button onclick="mostrarVista('vista-pagar')" id="tab-pagar" class="tab-btn activo">💸 Informar mi Pago</button>
+            <button onclick="mostrarVista('vista-caja-aire')" id="tab-caja-aire" class="tab-btn" style="background:rgba(2,132,199,0.45);border-color:#38bdf8;">❄️ Caja Aire / Compras</button>
       <button onclick="mostrarVista('vista-reembolso')" id="tab-reembolso" class="tab-btn" style="background:rgba(37,99,235,0.35);border-color:#60a5fa;">🧾 Solicitar Reembolso</button>
       <button onclick="mostrarVista('vista-movimientos')" id="tab-movimientos" class="tab-btn">📊 Movimientos</button>
       <button onclick="mostrarVista('vista-balance')" id="tab-balance" class="tab-btn">⚖️ Balance Detallado</button>
@@ -111,17 +126,32 @@
         <section id="vista-pagar" class="card">
       <h2>Paso 2: Informar Pago de Cuota</h2>
       <p class="card-desc">Selecciona tu jerarquía y nombre, marca los meses que abonaste y adjunta la captura del comprobante.</p>
-      <form id="form-pago">
+            <form id="form-pago">
         <div class="campo-grupo">
-          <label>Jerarquía, Nombre y Apellido</label>
+          <label>1. ¿A qué caja corresponde este ingreso?</label>
+          <div class="destino-grid">
+            <div id="card-dest-cuota" class="destino-card seleccionado" onclick="seleccionarDestino('cuota')">
+              <div style="font-weight:800;font-size:14px;color:#0f172a;">💰 Fondo Común (Cuota $1.500)</div>
+              <div style="font-size:12px;color:#475569;margin-top:3px;">Pago de cuotas mensuales y diferencias</div>
+            </div>
+            <div id="card-dest-aire" class="destino-card" onclick="seleccionarDestino('aire')">
+              <div style="font-weight:800;font-size:14px;color:#0369a1;">❄️ Caja Aire / Compras Grandes</div>
+              <div style="font-size:12px;color:#475569;margin-top:3px;">Caja independiente para aire acondicionado y equipos</div>
+            </div>
+          </div>
+          <input type="hidden" id="pago-destino" value="cuota">
+        </div>
+
+        <div class="campo-grupo">
+          <label>2. Jerarquía, Nombre y Apellido</label>
           <select id="pago-persona" required>
             <option value="">-- Selecciona tu Jerarquía y Nombre --</option>
           </select>
         </div>
 
-        <div class="campo-grupo">
+        <div id="bloque-meses-cuota" class="campo-grupo">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <label style="margin-bottom:0;">Marca los meses a pagar ($1.500 c/u)</label>
+            <label style="margin-bottom:0;">3. Marca los meses a pagar ($1.500 c/u)</label>
             <select id="selector-anio" onchange="cambiarAnio()" style="width:auto;padding:6px 12px;border:2px solid #1d4ed8;border-radius:8px;font-weight:800;color:#0f172a;background:#eff6ff;cursor:pointer;">
               <option value="2026">Año 2026 (Inicio)</option>
               <option value="2027">Año 2027</option>
@@ -132,18 +162,24 @@
         </div>
 
         <div class="campo-grupo">
-          <label>Foto o Captura del Comprobante de Transferencia</label>
-          <input type="file" id="pago-foto" accept="image/*" style="width:100%;padding:10px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;">
+          <label id="label-descripcion-pago">4. Descripción / Detalle del Ingreso</label>
+          <input type="text" id="pago-descripcion" placeholder="Ej: Aporte para aire acondicionado, diferencia de cuota, etc.">
+        </div>
+
+        <div class="campo-grupo">
+          <label>5. Foto o Captura del Comprobante de Transferencia</label>
+          <input type="file" id="pago-foto" accept="image/*" required style="width:100%;padding:10px;border:2px dashed #94a3b8;border-radius:12px;background:#f8fafc;">
         </div>
 
         <div class="resumen-box">
-          <div>
-            <div style="font-size:13px;color:#475569;">Meses seleccionados: <strong id="cant-meses">0</strong></div>
+          <div style="flex:1;min-width:200px;">
+            <div id="info-resumen-linea1" style="font-size:13px;color:#475569;">Meses seleccionados: <strong id="cant-meses">0</strong></div>
             <div id="lista-meses-texto" style="font-size:13px;color:#1d4ed8;font-weight:700;margin-top:3px;">Ningún mes seleccionado</div>
           </div>
-          <div style="text-align:right;">
-            <span style="font-size:11px;text-transform:uppercase;color:#64748b;display:block;">Total a Transferir</span>
-            <span id="total-pagar" class="total-grande">$0</span>
+          <div style="text-align:right;min-width:170px;">
+            <label for="pago-monto-editable" style="font-size:11px;text-transform:uppercase;color:#64748b;display:block;font-weight:800;margin-bottom:4px;">Monto a Transferir ($) ✏️</label>
+            <input type="number" id="pago-monto-editable" value="0" min="1" step="any" oninput="montoEditadoManualmente = true" style="font-size:22px;font-weight:900;color:#0a192f;text-align:right;padding:8px 12px;border:2px solid #1d4ed8;border-radius:10px;width:180px;">
+            <div style="font-size:10px;color:#64748b;margin-top:2px;">Podés corregir el monto si es necesario</div>
           </div>
         </div>
         <button type="submit" id="btn-enviar-pago" class="btn-verde">✅ Registrar Pago y Enviar WhatsApp</button>
@@ -158,6 +194,49 @@
         </div>
       </div>
       <p id="mensaje-pago" class="oculto" style="margin-top:15px;font-weight:700;font-size:14px;"></p>
+    </section>
+    <section id="vista-caja-aire" class="card oculto" style="border: 2px solid #38bdf8;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div>
+          <h2 style="color:#0369a1;">❄️ Caja Independiente: Aire Acondicionado y Compras Grandes</h2>
+          <p class="card-desc" style="margin-bottom:0;">Fondo exclusivo separado de la cuota mensual ($1.500). Quien informa su aporte desaparece automáticamente de la lista de pendientes.</p>
+        </div>
+        <button onclick="cargarDatos()" class="btn-dorado">↻ Actualizar</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px;text-align:center;">
+        <div style="background:#e0f2fe;border:1px solid #7dd3fc;padding:12px;border-radius:12px;">
+          <span style="font-size:11px;text-transform:uppercase;color:#0369a1;font-weight:800;display:block;">(+) Total Recaudado Aire</span>
+          <strong id="aire-total-ingresos" style="font-size:20px;color:#0284c7;">$0</strong>
+        </div>
+        <div style="background:#fef2f2;border:1px solid #fca5a5;padding:12px;border-radius:12px;">
+          <span style="font-size:11px;text-transform:uppercase;color:#991b1b;font-weight:800;display:block;">(-) Compras / Gastos Aire</span>
+          <strong id="aire-total-egresos" style="font-size:20px;color:#dc2626;">$0</strong>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #86efac;padding:12px;border-radius:12px;">
+          <span style="font-size:11px;text-transform:uppercase;color:#065f46;font-weight:800;display:block;">(=) Saldo Disponible</span>
+          <strong id="aire-saldo-caja" style="font-size:20px;color:#059669;">$0</strong>
+        </div>
+      </div>
+
+      <div style="background:#fffbeb;border:2px solid #fcd34d;border-radius:14px;padding:16px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="font-size:15px;color:#92400e;">⏳ Integrantes que Faltan Aportar (<span id="aire-cant-faltan">0</span>)</h3>
+          <span style="font-size:11px;color:#b45309;font-weight:700;">Se quitan automáticamente al informar su transferencia</span>
+        </div>
+        <div id="lista-aire-faltan" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;"></div>
+      </div>
+
+      <h3 style="font-size:16px;color:#0f172a;margin-bottom:10px;">🧾 Comprobantes de Transferencias y Compras (Caja Aire)</h3>
+      <div id="grid-galeria-aire" class="grid-galeria" style="margin-bottom:22px;"></div>
+
+      <h3 style="font-size:16px;color:#0f172a;margin-bottom:10px;">📋 Detalle de Movimientos (Caja Aire)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Fecha</th><th>Personal</th><th>Descripción</th><th style="text-align:right;">Monto</th></tr></thead>
+          <tbody id="tabla-cuerpo-aire"><tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:18px;">Sin movimientos en esta caja.</td></tr></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="vista-reembolso" class="card oculto">
@@ -351,6 +430,11 @@
       <h2>Registrar Egreso / Compra Directa</h2>
       <p class="card-desc">Uso exclusivo para los administradores del fondo.</p>
       <form id="form-gasto" style="display:flex;flex-direction:column;gap:15px;">
+                <select id="gasto-caja" required>
+          <option value="cuota">💰 Descontar de: Fondo Común (Cuotas)</option>
+          <option value="aire">❄️ Descontar de: Caja Aire / Compras Grandes</option>
+        </select>
+
         <input type="text" id="gasto-persona" placeholder="Responsable de la compra" required>
         <input type="text" id="gasto-concepto" placeholder="Detalle de la compra aprobada" required>
         <input type="number" id="gasto-monto" placeholder="Monto gastado ($)" min="1" step="any" required>
@@ -507,26 +591,60 @@
       actualizarCalculo();
     }
 
+       let montoEditadoManualmente = false;
+
+    function seleccionarDestino(destino) {
+      document.getElementById("pago-destino").value = destino;
+      const cardCuota = document.getElementById("card-dest-cuota");
+      const cardAire = document.getElementById("card-dest-aire");
+      const bloqueMeses = document.getElementById("bloque-meses-cuota");
+      const linea1 = document.getElementById("info-resumen-linea1");
+      const textoLista = document.getElementById("lista-meses-texto");
+
+      montoEditadoManualmente = false;
+      if (destino === "aire") {
+        cardCuota.classList.remove("seleccionado");
+        cardAire.classList.add("seleccionado-aire");
+        bloqueMeses.classList.add("oculto");
+        linea1.innerHTML = 'Destino: <strong style="color:#0369a1;">❄️ Caja Aire / Compras Grandes</strong>';
+        textoLista.textContent = "Aporte independiente (no descuenta cuota mensual)";
+        document.getElementById("pago-monto-editable").value = "";
+        document.getElementById("pago-monto-editable").focus();
+      } else {
+        cardAire.classList.remove("seleccionado-aire");
+        cardCuota.classList.add("seleccionado");
+        bloqueMeses.classList.remove("oculto");
+        linea1.innerHTML = 'Meses seleccionados: <strong id="cant-meses">0</strong>';
+        actualizarCalculo();
+      }
+    }
+
     function actualizarCalculo() {
+      const destino = document.getElementById("pago-destino").value;
+      if (destino === "aire") return;
       const seleccionados = Array.from(mesesSeleccionadosSet);
       const total = seleccionados.length * VALOR_CUOTA;
-      document.getElementById("cant-meses").textContent = seleccionados.length;
+      const cantEl = document.getElementById("cant-meses");
+      if (cantEl) cantEl.textContent = seleccionados.length;
       document.getElementById("lista-meses-texto").textContent = seleccionados.length > 0 ? seleccionados.join(", ") : "Ningún mes seleccionado";
-      document.getElementById("total-pagar").textContent = `$${total.toLocaleString('es-AR')}`;
+      if (!montoEditadoManualmente) {
+        document.getElementById("pago-monto-editable").value = total;
+      }
     }
 
     function mostrarVista(vistaId) {
-      ["vista-pagar","vista-reembolso","vista-movimientos","vista-balance","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
+      ["vista-pagar","vista-caja-aire","vista-reembolso","vista-movimientos","vista-balance","vista-deudores","vista-galeria-pagos","vista-galeria-gastos","vista-comunicado","vista-admin"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add("oculto");
       });
-      ["tab-pagar","tab-reembolso","tab-movimientos","tab-balance","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
+      ["tab-pagar","tab-caja-aire","tab-reembolso","tab-movimientos","tab-balance","tab-deudores","tab-galeria-pagos","tab-galeria-gastos","tab-comunicado","tab-admin"].forEach(id => {
         const tab = document.getElementById(id);
         if (tab) tab.classList.remove("activo");
       });
       document.getElementById(vistaId).classList.remove("oculto");
       document.getElementById(vistaId.replace("vista-","tab-")).classList.add("activo");
     }
+
 
     function copiarAlias() {
       navigator.clipboard.writeText("esteban.motor");
@@ -640,31 +758,47 @@
     });
     document.getElementById("form-pago").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const destino = document.getElementById("pago-destino").value;
       const seleccionados = Array.from(mesesSeleccionadosSet);
+      const descripcion = document.getElementById("pago-descripcion").value.trim();
+      const montoFinal = Number(document.getElementById("pago-monto-editable").value);
       const msg = document.getElementById("mensaje-pago");
-      if (seleccionados.length === 0) {
+
+      if (destino === "cuota" && seleccionados.length === 0) {
         msg.textContent = "⚠️ Por favor, marca al menos un mes para pagar.";
         msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
       }
+      if (!montoFinal || montoFinal <= 0) {
+        msg.textContent = "⚠️ Por favor, ingresa un monto válido mayor a $0.";
+        msg.style.color = "#dc2626"; msg.classList.remove("oculto"); return;
+      }
+
       const btn = document.getElementById("btn-enviar-pago");
       btn.disabled = true; btn.textContent = "Subiendo comprobante y registrando..."; msg.classList.add("oculto");
 
       const persona = document.getElementById("pago-persona").value.trim();
-      const total = seleccionados.length * VALOR_CUOTA;
-      const concepto = `Cuota: ${seleccionados.join(", ")}`;
+      let concepto = "";
+      if (destino === "aire") {
+        concepto = `[CAJA AIRE] ${descripcion || "Aporte para Aire Acondicionado / Compras Grandes"}`;
+      } else {
+        concepto = `Cuota: ${seleccionados.join(", ")}${descripcion ? ` (${descripcion})` : ""}`;
+      }
+
       const fotoData = await comprimirImagen(document.getElementById("pago-foto"));
 
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           body: JSON.stringify({
-            persona, concepto, tipo: "Ingreso", monto: total, pin: "PAGO_INTEGRANTE",
+            persona, concepto, tipo: "Ingreso", monto: montoFinal, pin: "PAGO_INTEGRANTE",
             imagenBase64: fotoData.imagenBase64, imagenTipo: fotoData.imagenTipo
           })
         });
         const resultado = await res.json();
         if (resultado.status === "ok") {
-          const textoWA = `Hola! Soy *${persona}*.\nInformo pago al *Fondo Común - Banda de Música*:\n• *Meses:* ${seleccionados.join(", ")}\n• *Total transferido:* $${total.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Comprobante cargado en la web)_`;
+          const etiquetaCaja = destino === "aire" ? "Caja Aire / Compras Grandes" : "Fondo Común - Banda de Música";
+          const detalleWA = destino === "aire" ? (descripcion || "Aporte Aire Acondicionado") : `${seleccionados.join(", ")}${descripcion ? ` (${descripcion})` : ""}`;
+          const textoWA = `Hola! Soy *${persona}*.\nInformo pago a *${etiquetaCaja}*:\n• *Detalle:* ${detalleWA}\n• *Total transferido:* $${montoFinal.toLocaleString('es-AR')}\n• *Alias:* esteban.motor\n\n_(Comprobante cargado en la web)_`;
           const baseWA = "https://" + ["wa", "me"].join(".") + "/";
           const urlWA1 = baseWA + TEL_ADMIN_1.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
           const urlWA2 = baseWA + TEL_ADMIN_2.replace("+", "") + "?text=" + encodeURIComponent(textoWA);
@@ -674,6 +808,8 @@
           document.getElementById("panel-whatsapp-doble").classList.remove("oculto");
           document.getElementById("form-pago").reset();
           mesesSeleccionadosSet.clear();
+          montoEditadoManualmente = false;
+          seleccionarDestino("cuota");
           cambiarAnio();
           actualizarCalculo();
           cargarDatos();
@@ -699,13 +835,16 @@
       }
       btn.disabled = true; btn.textContent = "Subiendo comprobante y guardando..."; msg.classList.add("oculto");
       const fotoData = await comprimirImagen(document.getElementById("gasto-foto"));
+      const cajaGasto = document.getElementById("gasto-caja").value;
+      const conceptoRaw = document.getElementById("gasto-concepto").value.trim();
+      const conceptoFinal = cajaGasto === "aire" ? `[CAJA AIRE] ${conceptoRaw}` : conceptoRaw;
 
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           body: JSON.stringify({
             persona: document.getElementById("gasto-persona").value.trim(),
-            concepto: document.getElementById("gasto-concepto").value.trim(),
+            concepto: conceptoFinal,
             tipo: "Gasto",
             monto: document.getElementById("gasto-monto").value,
             pin: pin,
@@ -730,6 +869,7 @@
         btn.disabled = false; btn.textContent = "Descontar Gasto del Fondo";
       }
     });
+
 
     async function gestionarPago(fila, nuevoEstado) {
       const pin = document.getElementById("admin-pin-global").value.trim();
@@ -1020,11 +1160,14 @@
       balNetoEl.textContent = `$${saldoNeto.toLocaleString('es-AR')}`;
       balNetoEl.style.color = saldoNeto >= 0 ? '#059669' : '#dc2626';
     }
-    async function cargarDatos() {
+       async function cargarDatos() {
       const tbody = document.getElementById("tabla-cuerpo");
+      const tbodyAire = document.getElementById("tabla-cuerpo-aire");
       const contPendientes = document.getElementById("lista-pendientes");
       const galeriaPagos = document.getElementById("grid-galeria-pagos");
       const galeriaGastos = document.getElementById("grid-galeria-gastos");
+      const galeriaAire = document.getElementById("grid-galeria-aire");
+      const listaAireFaltan = document.getElementById("lista-aire-faltan");
       const listaBalIngresos = document.getElementById("lista-balance-ingresos");
       const listaBalEgresos = document.getElementById("lista-balance-egresos");
 
@@ -1038,30 +1181,75 @@
         let cajaReal = 0;
         let totalIngresos = 0;
         let totalEgresos = 0;
+        let aireIngresos = 0;
+        let aireEgresos = 0;
         let hayPendientes = false;
         let hayFotosPagos = false;
         let hayFotosGastos = false;
+        let hayFotosAire = false;
+        let hayMovsAire = false;
         const pagosAprobadosPorPersona = {};
         const mesesPagadosPorPersona = {};
+        const aportantesAireSet = new Set();
 
         tbody.innerHTML = "";
+        tbodyAire.innerHTML = "";
         contPendientes.innerHTML = "";
         galeriaPagos.innerHTML = "";
         galeriaGastos.innerHTML = "";
+        galeriaAire.innerHTML = "";
         listaBalIngresos.innerHTML = "";
         listaBalEgresos.innerHTML = "";
-
-        if (datos.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
-        }
-
         datos.slice().reverse().forEach(item => {
           const esIngreso = item.tipo === "Ingreso";
           const estado = item.estado || "Aprobado";
+          const esCajaAire = (item.concepto || "").startsWith("[CAJA AIRE]");
+          const conceptoMostrar = esCajaAire ? item.concepto.replace(/^\[CAJA AIRE\]\s*/i, "") : item.concepto;
           const tieneFoto = item.comprobante && item.comprobante.startsWith("http");
-          const textoPie = `${item.persona} • ${item.concepto} ($${item.monto.toLocaleString('es-AR')})`;
+          const textoPie = `${item.persona} • ${conceptoMostrar} ($${item.monto.toLocaleString('es-AR')})`;
 
-          if (estado === "Aprobado") {
+          if (esCajaAire && esIngreso && estado !== "Rechazado") {
+            aportantesAireSet.add(item.persona);
+          }
+
+          if (esCajaAire) {
+            hayMovsAire = true;
+            if (estado === "Aprobado") {
+              if (esIngreso) aireIngresos += item.monto;
+              else aireEgresos += item.monto;
+
+              if (tieneFoto) {
+                galeriaAire.innerHTML += `
+                  <div class="foto-card" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')">
+                    <img src="${item.comprobante}" alt="Comprobante Aire" loading="lazy">
+                    <div class="foto-info">
+                      <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.persona}</div>
+                      <div style="font-size:11px;color:#475569;margin-top:2px;">${conceptoMostrar}</div>
+                      <div style="font-size:12px;font-weight:900;color:${esIngreso ? '#0284c7' : '#dc2626'};margin-top:5px;">
+                        ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')} • <span style="font-weight:600;color:#64748b;">${item.fecha.split(' ')[0]}</span>
+                      </div>
+                    </div>
+                  </div>`;
+                hayFotosAire = true;
+              }
+            }
+            const badgeAire = estado === "Pendiente"
+              ? `<span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">⏳ Pendiente</span>`
+              : (estado === "Rechazado" ? `<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">❌ Rechazado</span>` : "");
+            const btnFotoAire = (tieneFoto && estado === "Aprobado")
+              ? ` <button type="button" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')" style="background:#e0f2fe;color:#0369a1;border:none;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;">🧾 Ver</button>`
+              : "";
+
+            tbodyAire.innerHTML += `
+              <tr style="${estado === 'Rechazado' ? 'opacity:0.5;text-decoration:line-through;' : ''}">
+                <td style="color:#64748b;font-size:12px;">${item.fecha}</td>
+                <td style="font-weight:700;">${item.persona}</td>
+                <td style="color:#475569;">${conceptoMostrar}${badgeAire}${btnFotoAire}</td>
+                <td style="text-align:right;font-weight:800;color:${estado !== 'Aprobado' ? '#94a3b8' : (esIngreso ? '#0284c7' : '#dc2626')};">
+                  ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
+                </td>
+              </tr>`;
+          } else if (estado === "Aprobado") {
             if (esIngreso) {
               totalIngresos += item.monto;
               cajaReal += item.monto;
@@ -1070,16 +1258,16 @@
                 <div style="background:white;border:1px solid #d1fae5;border-left:4px solid #059669;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <div>
                     <div style="font-size:12px;font-weight:800;color:#0f172a;">${item.persona}</div>
-                    <div style="font-size:11px;color:#475569;">${item.concepto} <span style="color:#94a3b8;">(${item.fecha.split(' ')[0]})</span></div>
+                    <div style="font-size:11px;color:#475569;">${conceptoMostrar} <span style="color:#94a3b8;">(${item.fecha.split(' ')[0]})</span></div>
                   </div>
                   <span style="font-size:13px;font-weight:900;color:#059669;white-space:nowrap;">+$${item.monto.toLocaleString('es-AR')}</span>
                 </div>`;
 
               pagosAprobadosPorPersona[item.persona] = (pagosAprobadosPorPersona[item.persona] || 0) + item.monto;
               if (!mesesPagadosPorPersona[item.persona]) mesesPagadosPorPersona[item.persona] = new Set();
-              const conceptoLimpio = item.concepto.replace(/^Cuota:\s*/i, "");
+              const conceptoLimpio = conceptoMostrar.replace(/^Cuota:\s*/i, "");
               conceptoLimpio.split(",").forEach(m => {
-                const mesTrim = m.trim();
+                const mesTrim = m.replace(/\(.*\)/, "").trim();
                 if (mesTrim) mesesPagadosPorPersona[item.persona].add(mesTrim);
               });
             } else {
@@ -1089,49 +1277,52 @@
               listaBalEgresos.innerHTML += `
                 <div style="background:white;border:1px solid #fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <div>
-                    <div style="font-size:12px;font-weight:800;color:#0f172a;">${item.concepto}</div>
+                    <div style="font-size:12px;font-weight:800;color:#0f172a;">${conceptoMostrar}</div>
                     <div style="font-size:11px;color:#475569;">Resp: ${item.persona} <span style="color:#94a3b8;">(${item.fecha.split(' ')[0]})</span></div>
                   </div>
                   <span style="font-size:13px;font-weight:900;color:#dc2626;white-space:nowrap;">-$${item.monto.toLocaleString('es-AR')}</span>
                 </div>`;
             }
+
             if (tieneFoto) {
               const tarjetaHtml = `
                 <div class="foto-card" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')">
                   <img src="${item.comprobante}" alt="Comprobante" loading="lazy">
                   <div class="foto-info">
                     <div style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.persona}</div>
-                    <div style="font-size:11px;color:#475569;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${item.concepto}</div>
+                    <div style="font-size:11px;color:#475569;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${conceptoMostrar}</div>
                     <div style="font-size:12px;font-weight:900;color:${esIngreso ? '#059669' : '#dc2626'};margin-top:5px;">
                       $${item.monto.toLocaleString('es-AR')} • <span style="font-weight:600;color:#64748b;">${item.fecha.split(' ')[0]}</span>
                     </div>
                   </div>
                 </div>`;
-
               if (esIngreso) { galeriaPagos.innerHTML += tarjetaHtml; hayFotosPagos = true; }
               else { galeriaGastos.innerHTML += tarjetaHtml; hayFotosGastos = true; }
             }
           }
 
-          let badgeEstado = "";
-          if (estado === "Pendiente") badgeEstado = `<span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">⏳ Pendiente</span>`;
-          else if (estado === "Rechazado") badgeEstado = `<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">❌ Rechazado</span>`;
-
-          const iconoFotoTabla = (tieneFoto && estado === "Aprobado")
-            ? ` <button type="button" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')" style="background:#e0f2fe;color:#0369a1;border:none;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;">🧾 Ver</button>`
-            : "";
-
-          tbody.innerHTML += `
-            <tr style="${estado === 'Rechazado' ? 'opacity:0.5;text-decoration:line-through;' : ''}">
-              <td style="color:#64748b;font-size:12px;">${item.fecha}</td>
-              <td style="font-weight:700;">${item.persona}</td>
-              <td style="color:#475569;">${item.concepto}${badgeEstado}${iconoFotoTabla}</td>
-              <td style="text-align:right;font-weight:800;color:${estado !== 'Aprobado' ? '#94a3b8' : (esIngreso ? '#059669' : '#dc2626')};">
-                ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
-              </td>
-            </tr>`;
+          if (!esCajaAire) {
+            let badgeEstado = estado === "Pendiente"
+              ? `<span style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">⏳ Pendiente</span>`
+              : (estado === "Rechazado" ? `<span style="background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;">❌ Rechazado</span>` : "");
+            const iconoFotoTabla = (tieneFoto && estado === "Aprobado")
+              ? ` <button type="button" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')" style="background:#e0f2fe;color:#0369a1;border:none;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;">🧾 Ver</button>`
+              : "";
+            tbody.innerHTML += `
+              <tr style="${estado === 'Rechazado' ? 'opacity:0.5;text-decoration:line-through;' : ''}">
+                <td style="color:#64748b;font-size:12px;">${item.fecha}</td>
+                <td style="font-weight:700;">${item.persona}</td>
+                <td style="color:#475569;">${conceptoMostrar}${badgeEstado}${iconoFotoTabla}</td>
+                <td style="text-align:right;font-weight:800;color:${estado !== 'Aprobado' ? '#94a3b8' : (esIngreso ? '#059669' : '#dc2626')};">
+                  ${esIngreso ? '+' : '-'}$${item.monto.toLocaleString('es-AR')}
+                </td>
+              </tr>`;
+          }
           if (estado === "Pendiente" && esIngreso) {
             hayPendientes = true;
+            const etiquetaOrigen = esCajaAire
+              ? `<span style="background:#0284c7;color:white;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;margin-right:5px;">❄️ CAJA AIRE</span>`
+              : "";
             const previewAdmin = tieneFoto
               ? `<img src="${item.comprobante}" onclick="abrirVisor('${item.comprobante}', '${textoPie.replace(/'/g, "")}')" style="width:65px;height:65px;object-fit:cover;border-radius:8px;border:2px solid #cbd5e1;cursor:pointer;" title="Tocar para ampliar comprobante">`
               : `<div style="width:65px;height:65px;border-radius:8px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;text-align:center;padding:4px;">Sin foto adjunta</div>`;
@@ -1141,8 +1332,8 @@
                 <div style="display:flex;align-items:center;gap:12px;">
                   ${previewAdmin}
                   <div>
-                    <div style="font-weight:800;color:#0f172a;font-size:14px;">${item.persona}</div>
-                    <div style="font-size:13px;color:#475569;">${item.concepto} • <span style="font-size:11px;color:#64748b;">(${item.fecha})</span></div>
+                    <div style="font-weight:800;color:#0f172a;font-size:14px;">${etiquetaOrigen}${item.persona}</div>
+                    <div style="font-size:13px;color:#475569;">${conceptoMostrar} • <span style="font-size:11px;color:#64748b;">(${item.fecha})</span></div>
                     <div style="font-weight:900;color:#059669;font-size:16px;margin-top:3px;">+$${item.monto.toLocaleString('es-AR')}</div>
                   </div>
                 </div>
@@ -1154,11 +1345,26 @@
           }
         });
 
+        const saldoAire = aireIngresos - aireEgresos;
+        document.getElementById("saldo-aire-header").textContent = `$${saldoAire.toLocaleString('es-AR')}`;
+        document.getElementById("aire-total-ingresos").textContent = `+$${aireIngresos.toLocaleString('es-AR')}`;
+        document.getElementById("aire-total-egresos").textContent = `-$${aireEgresos.toLocaleString('es-AR')}`;
+        document.getElementById("aire-saldo-caja").textContent = `$${saldoAire.toLocaleString('es-AR')}`;
+
+        const faltanAire = INTEGRANTES.filter(n => !aportantesAireSet.has(n));
+        document.getElementById("aire-cant-faltan").textContent = faltanAire.length;
+        listaAireFaltan.innerHTML = faltanAire.length > 0
+          ? faltanAire.map(n => `<div style="background:white;border:1px solid #fcd34d;border-left:4px solid #f59e0b;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;color:#78350f;">${n}</div>`).join("")
+          : '<p style="color:#059669;font-size:13px;font-weight:700;grid-column:1/-1;">✅ ¡Todo el personal ya realizó su aporte!</p>';
+
+        if (datos.length === 0) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:25px;">Aún no hay movimientos registrados.</td></tr>';
+        if (!hayMovsAire) tbodyAire.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:18px;">Aún no hay movimientos en esta caja.</td></tr>';
         if (totalIngresos === 0) listaBalIngresos.innerHTML = '<p style="color:#64748b;font-size:12px;">Sin ingresos aprobados.</p>';
         if (totalEgresos === 0) listaBalEgresos.innerHTML = '<p style="color:#64748b;font-size:12px;">Sin egresos registrados.</p>';
         if (!hayPendientes) contPendientes.innerHTML = '<p style="color:#059669;font-size:13px;font-weight:700;">✅ No hay pagos pendientes de aprobación.</p>';
         if (!hayFotosPagos) galeriaPagos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de pago con foto cargados.</p>';
         if (!hayFotosGastos) galeriaGastos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de gastos cargados.</p>';
+        if (!hayFotosAire) galeriaAire.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes cargados en la Caja Aire.</p>';
 
         mostrarDeudoresYRestar(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona);
         renderizarVotacionesReembolso();
@@ -1167,6 +1373,7 @@
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:25px;">Error al conectar con Google Sheets.</td></tr>';
       }
     }
+
 
     cambiarAnio();
     cargarDatos();
