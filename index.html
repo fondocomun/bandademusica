@@ -20,6 +20,7 @@
         .saldos-header-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
     .saldo-box { background: rgba(15,23,42,0.75); border: 1px solid rgba(251,191,36,0.35); padding: 14px 20px; border-radius: 16px; text-align: right; }
     .saldo-box.aire { border-color: rgba(56,189,248,0.5); background: rgba(12,74,110,0.65); }
+    .saldo-box.reembolso { border-color: rgba(248,113,113,0.55); background: rgba(127,29,29,0.55); }
     .saldo-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; display: block; }
     .saldo-valor { font-size: 28px; font-weight: 900; color: #34d399; }
     .destino-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -91,6 +92,10 @@
         <div class="saldo-box aire">
           <span class="saldo-label" style="color:#bae6fd;">❄️ Caja Aire / Compras</span>
           <div id="saldo-aire-header" class="saldo-valor" style="color:#38bdf8;">$0</div>
+        </div>
+                      <div class="saldo-box reembolso">
+          <span class="saldo-label" style="color:#fecaca;">🧾 Reembolsos (Salidas)</span>
+          <div id="saldo-reembolsos-header" class="saldo-valor" style="color:#f87171;">-$0</div>
         </div>
       </div>
     </header>
@@ -1364,6 +1369,15 @@
         if (!hayFotosPagos) galeriaPagos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de pago con foto cargados.</p>';
         if (!hayFotosGastos) galeriaGastos.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes de gastos cargados.</p>';
         if (!hayFotosAire) galeriaAire.innerHTML = '<p style="color:#64748b;font-size:13px;grid-column:1/-1;">Aún no hay comprobantes cargados en la Caja Aire.</p>';
+        const totalReembolsosVotados = reembolsosGlobal
+          .filter(r => r.estado === "Aprobado")
+          .reduce((acc, r) => acc + Number(r.monto || 0), 0);
+        const totalReintegrosDirectos = datos
+          .filter(item => item.tipo !== "Ingreso" && (item.estado || "Aprobado") === "Aprobado" && /reintegro|reembolso/i.test(item.concepto || ""))
+          .reduce((acc, item) => acc + Number(item.monto || 0), 0);
+        const totalSalidasReembolso = totalReembolsosVotados > 0 ? totalReembolsosVotados : totalReintegrosDirectos;
+        document.getElementById("saldo-reembolsos-header").textContent = `-$${totalSalidasReembolso.toLocaleString('es-AR')}`;
+
 
         mostrarDeudoresYRestar(cajaReal, totalIngresos, totalEgresos, pagosAprobadosPorPersona, mesesPagadosPorPersona);
         renderizarVotacionesReembolso();
